@@ -1,0 +1,191 @@
+# `python -m profiling.sampling --help`
+
+usage: python.exe -m profiling.sampling [-h] {run,attach,dump,replay} ...
+
+Sample a process's stack frames and generate profiling data.
+
+Examples:
+  # Run and profile a script
+  `python -m profiling.sampling run script.py arg1 arg2`
+
+  # Attach to a running process
+  `python -m profiling.sampling attach 1234`
+
+  # Dump a running process's current stack
+  `python -m profiling.sampling dump 1234`
+
+  # Live interactive mode for a script
+  `python -m profiling.sampling run --live script.py`
+
+  # Live interactive mode for a running process
+  `python -m profiling.sampling attach --live 1234`
+
+Use `python -m profiling.sampling <command> --help` for command-specific help.
+
+positional arguments:
+  {run,attach,dump,replay}
+                        Command to run
+    run                 Run and profile a script or module
+    attach              Attach to and profile a running process
+    dump                Dump a running process's current stack
+    replay              Replay a binary profile and convert to another format
+
+options:
+  -h, --help            show this help message and exit
+
+# `python -m profiling.sampling attach --help`
+
+usage: python.exe -m profiling.sampling attach [-h] [--live] [-r RATE]
+                                               [-d SECONDS] [-a]
+                                               [--realtime-stats] [--native]
+                                               [--no-gc] [--opcodes]
+                                               [--async-aware]
+                                               [--subprocesses] [--blocking]
+                                               [--mode {wall,cpu,gil,exception}]
+                                               [--async-mode {running,all}]
+                                               [--pstats | --collapsed |
+                                               --flamegraph | --gecko |
+                                               --heatmap |
+                                               --diff-flamegraph BASELINE |
+                                               --jsonl | --binary]
+                                               [--compression {auto,zstd,none}]
+                                               [-o OUTFILE] [--browser]
+                                               [--sort {nsamples,tottime,cumtime,sample-pct,cumul-pct,nsamples-cumul,name}]
+                                               [-l LIMIT] [--no-summary]
+                                               pid
+
+Attach to a running process and profile it
+
+Examples:
+  # Profile all threads, sort by total time
+  `python -m profiling.sampling attach -a --sort tottime 1234`
+
+  # Live interactive mode for a running process
+  `python -m profiling.sampling attach --live 1234`
+
+positional arguments:
+  pid                   Process ID to attach to
+
+options:
+  -h, --help            show this help message and exit
+  --live                Interactive TUI profiler (top-like interface, press
+                        'q' to quit, 's' to cycle sort) (default: False)
+
+Sampling configuration:
+  -r, --sampling-rate RATE
+                        sampling rate (e.g., 10000, 10khz, 10k) (default:
+                        1khz)
+  -d, --duration SECONDS
+                        Sampling duration (default: run to completion)
+                        (default: None)
+  -a, --all-threads     Sample all threads in the process instead of just the
+                        main thread (default: False)
+  --realtime-stats      Print real-time sampling statistics (Hz, mean, min,
+                        max) during profiling (default: False)
+  --native              Include artificial `<native>` frames to denote calls
+                        to non-Python code (default: False)
+  --no-gc               Don't include artificial `<GC>` frames to denote
+                        active garbage collection (default: True)
+  --opcodes             Gather bytecode opcode information for instruction-
+                        level profiling (shows which bytecode instructions are
+                        executing, including specializations). (default:
+                        False)
+  --async-aware         Enable async-aware profiling (uses task-based stack
+                        reconstruction) (default: False)
+  --subprocesses        Also profile subprocesses. Each subprocess gets its
+                        own profiler and output file. (default: False)
+  --blocking            Stop all threads in target process before sampling to
+                        get consistent snapshots. Uses thread_suspend on macOS
+                        and ptrace on Linux. Adds overhead but ensures memory
+                        reads are from a frozen state. (default: False)
+
+Mode options:
+  --mode {wall,cpu,gil,exception}
+                        Sampling mode: wall (all samples), cpu (only samples
+                        when thread is on CPU), gil (only samples when thread
+                        holds the GIL), exception (only samples when thread
+                        has an active exception). Incompatible with `--async-
+                        aware` (default: wall)
+  --async-mode {running,all}
+                        Async profiling mode: "running" (only running task) or
+                        "all" (all tasks including waiting). Requires
+                        `--async-aware` (default: running)
+
+Output options:
+  --pstats              Generate pstats output (default) (default: pstats)
+  --collapsed           Generate collapsed stack traces for flamegraphs
+                        (default: pstats)
+  --flamegraph          Generate interactive HTML flamegraph visualization
+                        (default: pstats)
+  --gecko               Generate Gecko format for Firefox Profiler (default:
+                        pstats)
+  --heatmap             Generate interactive HTML heatmap visualization with
+                        line-level sample counts (default: pstats)
+  --diff-flamegraph BASELINE
+                        Generate differential flamegraph comparing current
+                        profile to `BASELINE` binary file (default: None)
+  --jsonl               Generate newline-delimited JSON (JSONL) for
+                        programmatic consumers (default: pstats)
+  --binary              Generate high-performance binary format (use `replay`
+                        command to convert) (default: pstats)
+  --compression {auto,zstd,none}
+                        Compression for binary format: auto (use zstd if
+                        available), zstd, none (default: auto)
+  -o, --output OUTFILE  Output path (default: `stdout` for `pstats` text; with
+                        `-o`, `pstats` is binary). Auto-generated for other
+                        formats. For heatmap: directory name (default:
+                        `heatmap_PID`) (default: None)
+  --browser             Automatically open HTML output (--flamegraph, --diff-
+                        flamegraph, --heatmap) in browser. When using
+                        `--subprocesses`, only the main process opens the
+                        browser (default: False)
+
+pstats format options:
+  --sort {nsamples,tottime,cumtime,sample-pct,cumul-pct,nsamples-cumul,name}
+                        Sort order for pstats output (default: nsamples)
+                        (default: None)
+  -l, --limit LIMIT     Limit the number of rows in the output (default: 15)
+                        (default: None)
+  --no-summary          Disable the summary section in the pstats output
+                        (default: False)
+
+# `python -m profiling.sampling dump --help`
+
+usage: python.exe -m profiling.sampling dump [-h] [-a] [--native] [--no-gc]
+                                             [--opcodes] [--async-aware]
+                                             [--async-mode {running,all}]
+                                             [--blocking]
+                                             pid
+
+Dump a running process's current Python stack
+
+Examples:
+  # Dump the main thread stack
+  `python -m profiling.sampling dump 1234`
+
+  # Dump all thread stacks
+  `python -m profiling.sampling dump -a 1234`
+
+positional arguments:
+  pid                   Process ID to dump
+
+options:
+  -h, --help            show this help message and exit
+
+Dump options:
+  -a, --all-threads     Dump all threads in the process instead of just the
+                        main thread (default: False)
+  --native              Include artificial `<native>` frames to denote calls
+                        to non-Python code (default: False)
+  --no-gc               Don't include artificial `<GC>` frames to denote
+                        active garbage collection (default: True)
+  --opcodes             Show bytecode opcode names when available. (default:
+                        False)
+  --async-aware         Enable async-aware stack reconstruction (default:
+                        False)
+  --async-mode {running,all}
+                        Async stack mode: "running" (only running task) or
+                        "all" (all tasks including waiting, default for dump).
+                        Requires `--async-aware`
+  --blocking            Stop all threads in target process before dumping the
+                        stack. (default: False)
