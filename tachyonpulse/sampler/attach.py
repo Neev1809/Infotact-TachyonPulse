@@ -1,0 +1,113 @@
+"""Small, Windows-safe wrappers around ``profiling.sampling`` commands."""
+
+from __future__ import annotations
+
+import ctypes
+import os
+import subprocess
+import sys
+from pathlib import Path
+from typing import Sequence
+
+import psutil
+
+
+class AttachError(RuntimeError):
+    """An expected problem that should be presented without a traceback."""
+
+
+def is_admin() -> bool:
+    """Return whether this Windows process has Administrator rights."""
+    if os.name != "nt":
+        return True
+    return bool(ctypes.windll.shell32.IsUserAnAdmin())
+
+
+def check_pid(pid: int) -> None:
+    """Ensure a process exists without using Windows' unsafe kill probe."""
+    if not psutil.pid_exists(pid):
+        raise AttachError(f"No process with PID {pid}.")
+
+
+def _check_attach_permissions() -> None:
+    if not is_admin():
+        raise AttachError("Attaching needs Administrator rights. Reopen the terminal as Administrator.")
+
+
+def build_attach_command(
+    pid: int,
+    duration: float,
+    output_path: str | Path,
+    extra_args: Sequence[str] = (),
+) -> list[str]:
+    """Build an attach command using flags recorded in the profiler help output."""
+    command = [
+        sys.executable,
+        "-m",
+        "profiling.sampling",
+        "attach",
+        "--duration",
+        str(duration),
+        "--output",
+        str(output_path),
+    ]
+    command.extend(extra_args)
+    command.append(str(pid))
+    return command
+
+
+def _print_profiler_failure(result: subprocess.CompletedProcess[str]) -> None:
+    """Translate known profiler errors while preserving useful stderr."""
+    detail = (result.stderr or result.stdout).strip()
+    lower_detail = detail.lower()
+    if "permission" in lower_detail or "access is denied" in lower_detail:
+        print("The profiler reported a permission error. Reopen the terminal as Administrator.")
+        if result.stderr.strip():
+            print(result.stderr.strip())
+    elif "version mismatch" in lower_detail:
+        print("The profiler and target must use the same Python 3.15 minor version.")
+    elif "does not exist" in lower_detail and "pid" in lower_detail:
+        print("The profiler could not find that PID; check that the process is still running.")
+    else:
+        print(f"The profiler failed with exit code {result.returncode}.")
+        if detail and "traceback" not in lower_detail:
+            print(detail)
+
+
+def run_attach(
+    pid: int,
+    duration: float,
+    output_path: str | Path,
+    extra_args: Sequence[str] = (),
+) -> int:
+    """Attach for a bounded duration and save profiler output to ``output_path``."""
+    check_pid(pid)
+    _check_attach_permissions()
+    command = build_attach_command(pid, duration, output_path, extra_args)
+    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    if result.returncode == 0:
+        print(f"Sampling completed; output saved to {output_path}.")
+        if result.stdout.strip():
+            print(result.stdout.strip())
+    else:
+        _print_profiler_failure(result)
+    return result.returncode
+
+
+def run_dump(pid: int, output_path: str | Path | None = None) -> int:
+    """Capture one stack snapshot, optionally saving the profiler's text output."""
+    check_pid(pid)
+    _check_attach_permissions()
+    command = [sys.executable, "-m", "profiling.sampling", "dump", str(pid)]
+    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        _print_profiler_failure(result)
+        return result.returncode
+
+    snapshot = result.stdout
+    if output_path is None:
+        print(snapshot, end="" if snapshot.endswith("\n") else "\n")
+    else:
+        Path(output_path).write_text(snapshot, encoding="utf-8")
+        print(f"Snapshot saved to {output_path}.")
+    return 0
