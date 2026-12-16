@@ -32,6 +32,23 @@ def test_parser_accepts_valid_attach_arguments() -> None:
     assert args.duration == 5
     assert args.out == "samples.txt"
     assert args.async_aware is True
+    command = build_attach_command(args.pid, args.duration, args.out)
+    assert command[command.index("--duration") + 1] == "5"
+
+
+@pytest.mark.parametrize("duration", ["0", "-1", "1.5"])
+def test_reject_invalid_duration(duration):
+    with pytest.raises(SystemExit):
+        build_parser().parse_args(["attach", "--pid", "1234", "--out", "x", "--duration", duration])
+
+
+def test_dump_without_admin(monkeypatch, capsys):
+    from tachyonpulse.cli import main
+
+    monkeypatch.setattr("tachyonpulse.sampler.attach.is_admin", lambda: False)
+    monkeypatch.setattr("tachyonpulse.sampler.attach.check_pid", lambda pid: None)
+    assert main(["dump", "--pid", "1234"]) == 1
+    assert "Administrator" in capsys.readouterr().out
 
 
 def test_parser_rejects_attach_without_pid() -> None:

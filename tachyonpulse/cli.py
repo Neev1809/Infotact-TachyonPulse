@@ -8,9 +8,9 @@ from collections.abc import Sequence
 from tachyonpulse.sampler.attach import AttachError, run_attach, run_dump
 
 
-def positive_duration(value: str) -> float:
-    """Argparse converter for a duration greater than zero."""
-    duration = float(value)
+def positive_duration(value: str) -> int:
+    """The sampling profiler accepts only whole seconds."""
+    duration = int(value)
     if duration <= 0:
         raise argparse.ArgumentTypeError("duration must be greater than zero")
     return duration
@@ -46,7 +46,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             extra_args = ["--async-aware"] if args.async_aware else []
             return run_attach(args.pid, args.duration, args.out, extra_args)
         return run_dump(args.pid, args.out)
-    except AttachError as exc:
+    except (AttachError, OSError) as exc:
         print(exc)
         return 1
 

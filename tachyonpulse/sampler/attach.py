@@ -36,7 +36,7 @@ def _check_attach_permissions() -> None:
 
 def build_attach_command(
     pid: int,
-    duration: float,
+    duration: int,
     output_path: str | Path,
     extra_args: Sequence[str] = (),
 ) -> list[str]:
@@ -60,7 +60,7 @@ def _print_profiler_failure(result: subprocess.CompletedProcess[str]) -> None:
     """Translate known profiler errors while preserving useful stderr."""
     detail = (result.stderr or result.stdout).strip()
     lower_detail = detail.lower()
-    if "permission" in lower_detail or "access is denied" in lower_detail:
+    if any(term in lower_detail for term in ("permission", "access is denied", "requires administrator rights")):
         print("The profiler reported a permission error. Reopen the terminal as Administrator.")
         if result.stderr.strip():
             print(result.stderr.strip())
@@ -76,7 +76,7 @@ def _print_profiler_failure(result: subprocess.CompletedProcess[str]) -> None:
 
 def run_attach(
     pid: int,
-    duration: float,
+    duration: int,
     output_path: str | Path,
     extra_args: Sequence[str] = (),
 ) -> int:
