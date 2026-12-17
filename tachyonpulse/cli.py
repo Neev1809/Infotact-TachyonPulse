@@ -25,6 +25,9 @@ def build_parser() -> argparse.ArgumentParser:
     attach.add_argument("--pid", type=int, required=True, help="Target process ID")
     attach.add_argument("--duration", type=positive_duration, default=10, help="Positive whole seconds (default: 10)")
     attach.add_argument("--out", help="Save a profile to a file (default: print pstats)")
+    attach.add_argument("--format", choices=("pstats", "collapsed"), default="pstats",
+                        help="Binary pstats with --out, or collapsed text stacks (requires --out)")
+    attach.add_argument("--all-threads", action="store_true", help="Include worker threads")
     attach.add_argument(
         "--async-aware",
         action="store_true",
@@ -34,6 +37,7 @@ def build_parser() -> argparse.ArgumentParser:
     dump = commands.add_parser("dump", help="Print one stack snapshot of a running Python process")
     dump.add_argument("--pid", type=int, required=True, help="Target process ID")
     dump.add_argument("--out", help="Optional path for the stack snapshot")
+    dump.add_argument("--all-threads", action="store_true", help="Include worker threads")
     return parser
 
 
@@ -44,8 +48,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.command == "attach":
             extra_args = ["--async-aware"] if args.async_aware else []
+            if args.format == "collapsed":
+                if args.out is None:
+                    parser.error("--format collapsed requires --out")
+                extra_args.append("--collapsed")
+            if args.all_threads:
+                extra_args.append("--all-threads")
             return run_attach(args.pid, args.duration, args.out, extra_args)
-        return run_dump(args.pid, args.out)
+        return run_dump(args.pid, args.out, all_threads=args.all_threads)
     except (AttachError, OSError) as exc:
         print(exc)
         return 1

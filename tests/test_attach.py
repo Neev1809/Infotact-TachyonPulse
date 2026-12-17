@@ -68,3 +68,19 @@ def test_invalid_destination_before_permissions(command, tmp_path, capsys):
 def test_parser_rejects_attach_without_pid() -> None:
     with pytest.raises(SystemExit):
         build_parser().parse_args(["attach", "--out", "samples.txt"])
+
+
+def test_collapsed_command(monkeypatch):
+    from unittest.mock import Mock
+
+    run = Mock(return_value=0)
+    monkeypatch.setattr("tachyonpulse.cli.run_attach", run)
+    assert main(["attach", "--pid", "42", "--format", "collapsed",
+                 "--out", "my stacks.txt", "--all-threads"]) == 0
+    run.assert_called_once_with(42, 10, "my stacks.txt", ["--collapsed", "--all-threads"])
+
+
+@pytest.mark.parametrize("fmt", ["unknown", "collapsed"])
+def test_invalid_format_or_missing_collapsed_destination(fmt):
+    with pytest.raises(SystemExit):
+        main(["attach", "--pid", "42", "--format", fmt])
