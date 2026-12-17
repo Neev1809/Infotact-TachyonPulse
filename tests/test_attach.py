@@ -1,10 +1,11 @@
 """Tests for the safe command construction and CLI argument handling."""
 
+import os
 import sys
 
 import pytest
 
-from tachyonpulse.cli import build_parser
+from tachyonpulse.cli import build_parser, main
 from tachyonpulse.sampler.attach import AttachError, build_attach_command, check_pid
 
 
@@ -43,12 +44,25 @@ def test_reject_invalid_duration(duration):
 
 
 def test_dump_without_admin(monkeypatch, capsys):
-    from tachyonpulse.cli import main
-
     monkeypatch.setattr("tachyonpulse.sampler.attach.is_admin", lambda: False)
     monkeypatch.setattr("tachyonpulse.sampler.attach.check_pid", lambda pid: None)
     assert main(["dump", "--pid", "1234"]) == 1
     assert "Administrator" in capsys.readouterr().out
+
+
+def test_bad_pid_without_output(capsys):
+    assert main(["attach", "--pid", "99999999"]) == 1
+    assert "No process with PID" in capsys.readouterr().out
+    assert "--output" not in build_attach_command(123, 10, None)
+
+
+@pytest.mark.parametrize("command", ["attach", "dump"])
+def test_invalid_destination_before_permissions(command, tmp_path, capsys):
+    args = [command, "--pid", str(os.getpid()), "--out"]
+    assert main(args + [str(tmp_path / "missing" / "out.txt")]) == 1
+    assert "folder does not exist" in capsys.readouterr().out
+    assert main(args + [str(tmp_path)]) == 1
+    assert "is a folder" in capsys.readouterr().out
 
 
 def test_parser_rejects_attach_without_pid() -> None:

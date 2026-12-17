@@ -25,11 +25,18 @@ def is_admin() -> bool:
 
 def check_pid(pid: int) -> None:
     """Ensure a process exists without using Windows' unsafe kill probe."""
-    if not psutil.pid_exists(pid):
+    if pid <= 0 or pid > 0xFFFFFFFF or not psutil.pid_exists(pid):
         raise AttachError(f"No process with PID {pid}.")
 
 
-def _check_attach_permissions() -> None:
+def _check_target(pid: int, output_path: str | Path | None) -> None:
+    check_pid(pid)
+    if output_path is not None:
+        path = Path(output_path)
+        if not path.parent.is_dir():
+            raise AttachError(f"Output folder does not exist: {path.parent}. Create it first.")
+        if path.is_dir():
+            raise AttachError(f"Expected an output file, but {path} is a folder.")
     if not is_admin():
         raise AttachError("Attaching needs Administrator rights. Reopen the terminal as Administrator.")
 
@@ -37,7 +44,7 @@ def _check_attach_permissions() -> None:
 def build_attach_command(
     pid: int,
     duration: int,
-    output_path: str | Path,
+    output_path: str | Path | None,
     extra_args: Sequence[str] = (),
 ) -> list[str]:
     """Build an attach command using flags recorded in the profiler help output."""
@@ -48,9 +55,9 @@ def build_attach_command(
         "attach",
         "--duration",
         str(duration),
-        "--output",
-        str(output_path),
     ]
+    if output_path is not None:
+        command.extend(["--output", str(output_path)])
     command.extend(extra_args)
     command.append(str(pid))
     return command
@@ -77,16 +84,16 @@ def _print_profiler_failure(result: subprocess.CompletedProcess[str]) -> None:
 def run_attach(
     pid: int,
     duration: int,
-    output_path: str | Path,
+    output_path: str | Path | None,
     extra_args: Sequence[str] = (),
 ) -> int:
     """Attach for a bounded duration and save profiler output to ``output_path``."""
-    check_pid(pid)
-    _check_attach_permissions()
+    _check_target(pid, output_path)
     command = build_attach_command(pid, duration, output_path, extra_args)
     result = subprocess.run(command, capture_output=True, text=True, check=False)
     if result.returncode == 0:
-        print(f"Sampling completed; output saved to {output_path}.")
+        if output_path is not None:
+            print(f"Sampling completed; output saved to {output_path}.")
         if result.stdout.strip():
             print(result.stdout.strip())
     else:
@@ -96,8 +103,7 @@ def run_attach(
 
 def run_dump(pid: int, output_path: str | Path | None = None) -> int:
     """Capture one stack snapshot, optionally saving the profiler's text output."""
-    check_pid(pid)
-    _check_attach_permissions()
+    _check_target(pid, output_path)
     command = [sys.executable, "-m", "profiling.sampling", "dump", str(pid)]
     result = subprocess.run(command, capture_output=True, text=True, check=False)
     if result.returncode != 0:

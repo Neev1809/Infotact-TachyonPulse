@@ -23,8 +23,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     attach = commands.add_parser("attach", help="Profile a running Python process")
     attach.add_argument("--pid", type=int, required=True, help="Target process ID")
-    attach.add_argument("--duration", type=positive_duration, default=10, help="Sampling duration in seconds")
-    attach.add_argument("--out", required=True, help="Path for profiler output")
+    attach.add_argument("--duration", type=positive_duration, default=10, help="Positive whole seconds (default: 10)")
+    attach.add_argument("--out", help="Save a profile to a file (default: print pstats)")
     attach.add_argument(
         "--async-aware",
         action="store_true",
