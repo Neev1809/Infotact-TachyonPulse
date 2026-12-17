@@ -44,6 +44,12 @@ RSS alone cannot attribute growth to a specific allocation.
 
 ## End-to-end evidence
 
+The [90-second run](../evidence/load.txt) against PID 3384 with ten workers
+completed 3,056 requests at 33.88 requests/second. All returned HTTP 200.
+The client saw 612 /block, 325 /cpu, 282 /slow-json and 316 /thread-work
+responses. Median latency was 295.91 ms on /block and 256.32 ms on /ok.
+These counts establish traffic only. The temporary target has stopped.
+
 Administrator capture pending. No Week 1 wrapper profile or snapshot has been
 verified yet. The presence of block, its time.sleep call, cpu, slow_json,
 the main thread and busy_thread remains unconfirmed. The earlier

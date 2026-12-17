@@ -1,0 +1,13 @@
+Load summary
+Total requests: 3056
+Requests/second: 33.88
+Request errors: 0
+Status counts: /block 200=612, /cpu 200=325, /health 200=155, /leak 200=145, /ok 200=1221, /slow-json 200=282, /thread-work 200=316
+Latency by route (ms):
+  /ok          p50= 256.32 p95= 434.83 p99= 541.65
+  /block       p50= 295.91 p95= 458.73 p99= 547.33
+  /slow-json   p50= 297.65 p95= 479.21 p99= 576.39
+  /cpu         p50= 353.89 p95= 554.74 p99= 575.62
+  /thread-work p50= 406.81 p95= 609.96 p99= 742.18
+  /health      p50= 243.20 p95= 435.72 p99= 521.49
+  /leak        p50= 257.54 p95= 412.41 p99= 475.25
