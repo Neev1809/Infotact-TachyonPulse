@@ -1,5 +1,6 @@
 """Run the Week 1 capture from Administrator PowerShell in the project root."""
 
+import argparse
 import ctypes
 from pathlib import Path
 import subprocess
@@ -17,6 +18,10 @@ def drain(stream):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compare-async", action="store_true",
+                        help="Compare two main-thread profiles with and without task reconstruction")
+    args = parser.parse_args()
     if not ctypes.windll.shell32.IsUserAnAdmin():
         sys.exit("Open Administrator PowerShell to run the Week 1 capture.")
     destinations = [
@@ -24,6 +29,12 @@ def main():
         ("dump", "snapshot.txt", []),
         ("attach", "stacks.txt", ["--duration", "15", "--format", "collapsed", "--all-threads"]),
     ]
+    if args.compare_async:
+        common = ["--duration", "15", "--format", "collapsed"]
+        destinations = [
+            ("attach", "baseline.txt", common),
+            ("attach", "async.txt", [*common, "--async-aware"]),
+        ]
     folder = Path("evidence")
     folder.mkdir(exist_ok=True)
     for _, name, _ in destinations:
@@ -65,6 +76,7 @@ def main():
             if not path.is_file() or not path.stat().st_size:
                 sys.exit(f"Missing or empty capture: {path}")
             print(path, path.stat().st_size, "bytes", flush=True)
+        print("Profiles saved. Wait for the 90-second load summary.", flush=True)
         if load.wait(timeout=110):
             sys.exit("Load generator failed.")
     finally:

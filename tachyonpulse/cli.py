@@ -27,8 +27,9 @@ def build_parser() -> argparse.ArgumentParser:
     attach.add_argument("--out", help="Save a profile to a file (default: print pstats)")
     attach.add_argument("--format", choices=("pstats", "collapsed"), default="pstats",
                         help="Binary pstats with --out, or collapsed text stacks (requires --out)")
-    attach.add_argument("--all-threads", action="store_true", help="Include worker threads")
-    attach.add_argument(
+    scope = attach.add_mutually_exclusive_group()
+    scope.add_argument("--all-threads", action="store_true", help="Include worker threads")
+    scope.add_argument(
         "--async-aware",
         action="store_true",
         help="Enable the profiler's async-aware task-stack reconstruction",

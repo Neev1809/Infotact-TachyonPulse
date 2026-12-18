@@ -70,6 +70,18 @@ def test_parser_rejects_attach_without_pid() -> None:
         build_parser().parse_args(["attach", "--out", "samples.txt"])
 
 
+def test_async_scope(monkeypatch):
+    from unittest.mock import Mock
+
+    run = Mock(return_value=0)
+    monkeypatch.setattr("tachyonpulse.cli.run_attach", run)
+    args = ["attach", "--pid", "42", "--async-aware"]
+    assert main(args) == 0
+    run.assert_called_once_with(42, 10, None, ["--async-aware"])
+    with pytest.raises(SystemExit):
+        main(args + ["--all-threads"])
+
+
 def test_collapsed_command(monkeypatch):
     from unittest.mock import Mock
 
