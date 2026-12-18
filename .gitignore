@@ -6,3 +6,5 @@ __pycache__/
 !dashboard/index.html
 node_modules/
 .env
+# Personal study material stays local.
+/output/pdf/TachyonPulse-Study-Guide.pdf
