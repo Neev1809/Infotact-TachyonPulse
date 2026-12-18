@@ -30,12 +30,14 @@ python simulator/target_app.py
 python simulator/load.py --duration 90 --concurrency 10
 ```
 
-Administrator commands requested during this run (no capture files received):
+On 18 December I ran `python scripts/capture_week1.py` in Administrator
+PowerShell. The helper started a separate target and generated traffic with
+the same settings. It completed these commands before the load was interrupted.
 
 ```powershell
-python -m tachyonpulse attach --pid 3384 --duration 15 --out evidence/samples.txt
-python -m tachyonpulse dump --pid 3384 --out evidence/snapshot.txt
-python -m tachyonpulse attach --pid 3384 --duration 15 --format collapsed --all-threads --out evidence/stacks.txt
+python -m tachyonpulse attach --pid 35784 --duration 15 --out evidence/samples.txt
+python -m tachyonpulse dump --pid 35784 --out evidence/snapshot.txt
+python -m tachyonpulse attach --pid 35784 --duration 15 --format collapsed --all-threads --out evidence/stacks.txt
 ```
 
 Do not reuse a historical PID. For a repeat, use the PID printed by the new server.
@@ -50,8 +52,11 @@ All 18 tests passed. The four manual failure cases returned nonzero codes
 without tracebacks. A separate 200-request leak check retained 200 buffers
 and increased RSS by 348,160 bytes. See [verification notes](week1-notes.md).
 
-The elevated CLI capture remains unverified. No claim is made about sleep,
-CPU, JSON or worker-thread frames. Throughput overhead has not been measured.
+Both 15-second profiles reported 15,000 samples each. The captures show
+block at the source line calling time.sleep, cpu, slow_json and worker threads.
+There is no separately named time.sleep frame. The snapshot shows the main
+thread decoding JSON. The later KeyboardInterrupt prevented a load summary
+for PID 35784. Throughput overhead has not been measured.
 Week 2 plans include async task reconstruction and a static flamegraph
 from collapsed stacks.
 
@@ -59,4 +64,6 @@ from collapsed stacks.
 
 - [evidence/leak.txt](../evidence/leak.txt) records process ID, request count and RSS.
 - [evidence/load.txt](../evidence/load.txt) contains the full traffic summary.
-- No subfolders.
+- [evidence/samples.txt](../evidence/samples.txt) contains binary pstats data.
+- [evidence/snapshot.txt](../evidence/snapshot.txt) contains the main thread dump.
+- [evidence/stacks.txt](../evidence/stacks.txt) contains collapsed stacks by thread.

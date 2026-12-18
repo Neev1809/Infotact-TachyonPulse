@@ -43,9 +43,10 @@ Latency by route (ms):
 
 ## End-to-end attach result
 
-Pending Administrator verification. The [Day 2 capture](day2-attach-target.md)
-used the profiler directly and did not show `time.sleep`. The Day 4 wrapper
-still needs a capture under load. Activate the venv in each terminal.
+The [Week 1 capture](week1-notes.md) verified both commands under load on
+18 December. Each attach reported 15,000 samples. The dump showed JSON
+decoding. The profile identified the sleep call site in block without a
+separate time.sleep frame. For a manual repeat, activate the venv in each terminal.
 
 ```powershell
 # Terminal 1
@@ -59,5 +60,4 @@ python -m tachyonpulse dump --pid $targetPid
 python -c "import pstats; pstats.Stats('samples.pstats').print_stats('target_app').print_callees('block')"
 ```
 
-Once its output is available, record whether the profile file was created and
-whether the dump or samples show `time.sleep` under the `/block` handler.
+The [submission summary](week1-summary.md) records the exact helper commands.

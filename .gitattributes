@@ -1,0 +1,2 @@
+# Python writes a binary pstats stream even with the required .txt suffix.
+evidence/samples.txt binary
