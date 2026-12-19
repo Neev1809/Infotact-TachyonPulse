@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 from collections.abc import Sequence
 
 from tachyonpulse.sampler.attach import AttachError, run_attach, run_dump
+from tachyonpulse.blocker.detector import find_blockers
+from tachyonpulse.flamegraph import read_folded
 
 
 def positive_duration(value: str) -> int:
@@ -20,6 +23,9 @@ def build_parser() -> argparse.ArgumentParser:
     """Build the public TachyonPulse command-line parser."""
     parser = argparse.ArgumentParser(prog="tachyonpulse", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    blockers = commands.add_parser("blockers", help="List likely loop blockers in folded stacks")
+    blockers.add_argument("--input", required=True, type=Path, help="Collapsed text profile")
+    blockers.add_argument("--threshold-pct", type=float, default=0, help="Minimum share of valid samples")
 
     attach = commands.add_parser("attach", help="Profile a running Python process")
     attach.add_argument("--pid", type=int, required=True, help="Target process ID")
@@ -47,6 +53,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        if args.command == "blockers":
+            if not 0 <= args.threshold_pct <= 100:
+                parser.error("--threshold-pct must be between 0 and 100")
+            hits = find_blockers(read_folded(args.input), args.threshold_pct)
+            print(f"{'Samples':>8} {'Share':>8}  {'Likely blocker':<28} {'Basis':<16} Attribution")
+            for h in hits:
+                print(f"{h['samples']:8} {h['percent_of_total']:7.2f}%  "
+                      f"{h['leaf_function']:<28} {h['basis']:<16} {h['attribution']}")
+            if not hits:
+                print("No matching blocker candidates.")
+            return 0
         if args.command == "attach":
             extra_args = ["--async-aware"] if args.async_aware else []
             if args.format == "collapsed":
@@ -57,7 +74,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 extra_args.append("--all-threads")
             return run_attach(args.pid, args.duration, args.out, extra_args)
         return run_dump(args.pid, args.out, all_threads=args.all_threads)
-    except (AttachError, OSError) as exc:
+    except (AttachError, OSError, ValueError) as exc:
         print(exc)
         return 1
 
