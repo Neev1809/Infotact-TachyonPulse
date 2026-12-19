@@ -23,6 +23,7 @@ def build_parser() -> argparse.ArgumentParser:
     """Build the public TachyonPulse command-line parser."""
     parser = argparse.ArgumentParser(prog="tachyonpulse", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("serve", help="Serve local evidence on http://127.0.0.1:8100")
     blockers = commands.add_parser("blockers", help="List likely loop blockers in folded stacks")
     blockers.add_argument("--input", required=True, type=Path, help="Collapsed text profile")
     blockers.add_argument("--threshold-pct", type=float, default=0, help="Minimum share of valid samples")
@@ -53,6 +54,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        if args.command == "serve":
+            import uvicorn
+
+            uvicorn.run("tachyonpulse.server.app:app", host="127.0.0.1", port=8100)
+            return 0
         if args.command == "blockers":
             if not 0 <= args.threshold_pct <= 100:
                 parser.error("--threshold-pct must be between 0 and 100")
