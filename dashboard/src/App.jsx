@@ -17,6 +17,8 @@ export default function App() {
   const [tree, setTree] = useState(null)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
+  const [hits, setHits] = useState([])
+  const [active, setActive] = useState(null)
   const [refresh, setRefresh] = useState(0)
 
   useEffect(() => {
@@ -34,14 +36,18 @@ export default function App() {
     if (!file) return
     const controller = new AbortController()
     const query = '?file=' + encodeURIComponent(file)
-    request('flamegraph' + query, controller.signal).then(data => {
-      if (!controller.signal.aborted) setTree(data)
+    Promise.all(['flamegraph', 'blockers'].map(route =>
+      request(route + query, controller.signal))).then(([data, records]) => {
+      if (controller.signal.aborted) return
+      setTree(data)
+      setHits(records)
     }).catch(e => { if (!controller.signal.aborted) setError(failure(e)) })
     return () => controller.abort()
   }, [file])
 
   function choose(name) {
     setTree(null)
+    setActive(null)
     setSearch('')
     setError('')
     setFile(name)
@@ -72,8 +78,24 @@ export default function App() {
         <div className="layout">
           <section aria-label="Profile chart">
             <input type="search" placeholder="Search frames…" aria-label="Search frames"
-              value={search} onChange={e => setSearch(e.target.value)} />
-            <FlameGraph tree={tree} search={search} />
+              value={search} onChange={e => { setActive(null); setSearch(e.target.value) }} />
+            <FlameGraph tree={tree} search={search} path={active?.stack} />
+          </section>
+          <section className="blockers">
+            <h2>Likely blockers</h2>
+            <p>Select a call path to highlight it. Percentages include all folded samples.</p>
+            {!hits.length && <p>No matching call paths.</p>}
+            <div className="list">
+              {hits.map((hit, index) => <button key={index} aria-pressed={active === hit}
+                onClick={() => { setSearch(''); setActive(active === hit ? null : hit) }}>
+                <code>{hit.leaf_function}</code>
+                <strong>{hit.percent_of_total.toFixed(2)}%</strong>
+                <span>{hit.samples.toLocaleString('en-US')} samples · {hit.basis} · {hit.attribution}</span>
+              </button>)}
+            </div>
+            {active && <><h3>Stack from leaf to root</h3>
+              <ol>{[...active.stack].reverse().map((s, i) =>
+                <li key={i}><code>{s}</code></li>)}</ol></>}
           </section>
         </div>}
     </main>

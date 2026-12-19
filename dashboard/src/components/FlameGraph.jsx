@@ -2,7 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { select } from 'd3'
 import flamegraph from 'd3-flame-graph'
 
-export default function FlameGraph({ tree, search }) {
+function matchesFrame(node, term) {
+  if (typeof term === 'string') return node.data.name.toLowerCase().includes(term)
+  if (node.depth === 0 || node.depth > term.length) return false
+  for (let frame = node; frame.parent; frame = frame.parent) {
+    if (frame.data.name !== term[frame.depth - 1]) return false
+  }
+  return true
+}
+
+export default function FlameGraph({ tree, search, path }) {
   const container = useRef(null)
   const chart = useRef(null)
   const [frame, setFrame] = useState(null)
@@ -10,12 +19,13 @@ export default function FlameGraph({ tree, search }) {
   const query = useRef('')
 
   useEffect(() => {
-    query.current = search.trim().toLowerCase()
+    query.current = path ?? search.trim().toLowerCase()
     const graph = chart.current
     if (!graph) return
+    if (path) graph.resetZoom()
     if (query.current) graph.search(query.current)
     else graph.clear()
-  }, [search])
+  }, [search, path])
 
   useEffect(() => {
     const host = container.current
@@ -27,7 +37,7 @@ export default function FlameGraph({ tree, search }) {
       const graph = flamegraph()
         .width(width).cellHeight(20).transitionDuration(100)
         .selfValue(false).sort(false)
-        .setSearchMatch((node, term) => node.data.name.toLowerCase().includes(term))
+        .setSearchMatch(matchesFrame)
         .setSearchHandler(found => setMatches(found.length))
         .setColorMapper(node => {
           if (node.highlight) return '#ff63b3'
@@ -53,7 +63,7 @@ export default function FlameGraph({ tree, search }) {
 
   return <>
     <div className="toolbar">
-      <span>{search.trim() ? matches + ' matching frames' : 'Hover for samples · Click to zoom'}</span>
+      <span>{path || search.trim() ? matches + ' matching frames' : 'Hover for samples · Click to zoom'}</span>
       <button onClick={() => { chart.current?.resetZoom(); setFrame(null) }}>Reset zoom</button>
     </div>
     <div className="detail">

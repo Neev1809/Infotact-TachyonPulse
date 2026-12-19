@@ -17,7 +17,15 @@ section { padding:20px; border:1px solid #dbe3eb; background:white; border-radiu
 button,select,input { font:inherit; font-size:14px; cursor:pointer; background:white; color:#223954; border:1px solid #cbd6df; border-radius:7px; padding:8px 14px }
 input { cursor:text; width:100%; margin-bottom:12px }
 .controls { display:flex; gap:8px; flex-wrap:wrap }
-.layout { display:grid; gap:18px; align-items:start }
+.layout { display:grid; grid-template-columns:minmax(0,1fr) 335px; gap:18px; align-items:start }
+.blockers h2 { margin:0 }
+.list { max-height:420px; overflow:auto }
+.blockers button { display:grid; width:100%; grid-template-columns:1fr auto; gap:5px; padding:13px 9px; border:0; border-top:1px solid #e3eaf0; border-radius:0; text-align:left; overflow-wrap:anywhere }
+.blockers button[aria-pressed=true] { background:#ffe2f1 }
+.blockers span { grid-column:1/-1; color:#536779; font-size:12px }
+.blockers ol { max-height:320px; overflow:auto; padding-left:30px; overflow-wrap:anywhere }
+.blockers li { padding:4px; color:#64788a }
+@media(max-width:850px) { .layout { grid-template-columns:1fr } .blockers { grid-row:1 } }
 .layout section { min-width:0 }
 button:hover,button[aria-pressed=true],select:hover { background:#eff7fa }
 .toolbar { margin-bottom:14px }
