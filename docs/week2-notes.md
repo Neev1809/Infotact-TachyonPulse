@@ -17,5 +17,37 @@
 - All 24 Python tests passed with one Starlette deprecation warning. The
   dashboard production build and lint checks passed.
 
-Next, compare the Administrator captures for /block, investigate await chains
-alongside thread stacks, then connect real profile data to the dashboard.
+## Days 8 and 9
+
+The dashboard now reads saved profiles through the FastAPI service on
+port 8100. The file list filters invalid text and binary pstats. Both data
+endpoints reject paths outside evidence. In the browser, stacks.txt showed
+15,092 folded samples. Searching for block:40 matched one frame. Selecting
+time.sleep highlighted 30 frames and displayed the path from leaf to root.
+
+The blockers command reported the following leading result from stacks.txt.
+
+```text
+ Samples    Share  Likely blocker               Basis            Attribution
+    5110   33.86%  time.sleep                   source line      loop heuristic
+```
+
+This is a source-assisted inference from the unmodified simulator. The
+capture has no explicit time.sleep frame. See [the detector rules](week2-async-notes.md).
+The dashboard build and lint checks passed. All 44 Python tests passed,
+including path rejection, detection and benchmark logic tests.
+
+### Benchmark and review status
+
+The draft warms up for 10 seconds and alternates measurement order across
+five pairs of 30-second windows. Ten workers use only /ok and /health.
+The profiler requests two extra seconds with a one-second startup allowance.
+The script checks that the attach process stays alive and writes a profile.
+This approximates overlap and does not synchronize individual sampling ticks.
+It saves per-round RPS, means, sample standard deviations and percentage
+degradation relative to baseline in evidence/overhead-results.json.
+
+The Administrator helper's two 10-second pairs are a smoke check only.
+The live smoke result and paired async comparison are pending. Unit tests
+use simulated rates and cannot establish profiler overhead. The formal
+under-2% review run and hidden sleep demonstration remain outstanding.
