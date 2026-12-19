@@ -1,6 +1,6 @@
 body { margin: 0; font: 15px system-ui, sans-serif; color: #182638; background: #f4f6f8; }
 header { background: #112237; color: white; font-size: 20px; font-weight: 700; }
-header div, main { width: min(1120px, 92%); margin: auto; }
+header div, main { width: min(1480px, 94%); margin: auto; }
 header div,.intro,.toolbar,.detail { display:flex; align-items:center; gap:12px }
 header div { height:68px }
 small { margin-left:auto; color:#94efdd; font-size:13px; font-weight:500 }
@@ -14,21 +14,20 @@ p,.toolbar { color:#536779; font-size:14px }
 p { margin:5px 0 15px }
 .intro p { margin-bottom:0 }
 section { padding:20px; border:1px solid #dbe3eb; background:white; border-radius:12px }
-button,select { font:inherit; font-size:14px; cursor:pointer; background:white; color:#223954; border:1px solid #cbd6df; border-radius:7px; padding:8px 14px }
+button,select,input { font:inherit; font-size:14px; cursor:pointer; background:white; color:#223954; border:1px solid #cbd6df; border-radius:7px; padding:8px 14px }
+input { cursor:text; width:100%; margin-bottom:12px }
+.controls { display:flex; gap:8px; flex-wrap:wrap }
+.layout { display:grid; gap:18px; align-items:start }
+.layout section { min-width:0 }
 button:hover,button[aria-pressed=true],select:hover { background:#eff7fa }
 .toolbar { margin-bottom:14px }
-.detail { margin-top:18px; font-size:14px }
-.detail code { margin-right:auto }
+.detail { font-size:14px; flex-wrap:wrap; margin-bottom:10px }
+.detail code { margin-right:auto; overflow-wrap:anywhere }
 code,.d3-flame-graph .d3-flame-graph-label { font: 600 13px Consolas,monospace; color:#12263c }
-.d3-flame-graph .d3-flame-graph-label { line-height:34px; margin-left:8px }
+.d3-flame-graph .d3-flame-graph-label { line-height:20px; margin-left:5px; font-size:12px }
 .d3-flame-graph rect { stroke:white; fill-opacity:1 }
-.rows { padding:5px 0 }
-.rows button { display:grid; width:100%; grid-template-columns:120px 1fr 70px 64px; gap:12px; align-items:center; padding:13px 20px; border:0; text-align:right; font-variant-numeric:tabular-nums }
-.rows code { text-align:left }
-.track,i { display:block; height:9px; border-radius:4px; background:#edf1f5 }
 @media(max-width:600px) {
   section { padding:12px }
-  .rows button { grid-template-columns:95px 1fr 45px 48px; gap:5px; padding:12px 8px }
   .detail { flex-wrap:wrap }
   h1 { font-size:26px }
 }
