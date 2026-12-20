@@ -27,9 +27,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Parse command-line options for the load generator."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
+    parser.add_argument("--routes", nargs="+", help="Space-separated paths, equally weighted")
     parser.add_argument("--duration", type=float, default=30, help="Run time in seconds")
     parser.add_argument("--concurrency", type=int, default=10, help="Number of workers")
     args = parser.parse_args(argv)
+    if args.routes and any(not path.startswith("/") for path in args.routes):
+        parser.error("Each route must start with /")
     if args.duration <= 0:
         parser.error("--duration must be greater than zero")
     if args.concurrency <= 0:
@@ -55,9 +58,10 @@ async def worker(
     latencies: dict[str, list[float]],
     statuses: Counter[str],
     errors: Counter[str],
+    routes=ROUTES,
 ) -> None:
     """Issue weighted requests until the shared deadline passes."""
-    paths, weights = zip(*ROUTES)
+    paths, weights = zip(*routes)
     while time.perf_counter() < deadline:
         path = random.choices(paths, weights=weights, k=1)[0]
         started = time.perf_counter()
@@ -76,6 +80,7 @@ def print_summary(
     latencies: dict[str, list[float]],
     statuses: Counter[str],
     errors: Counter[str],
+    routes=ROUTES,
 ) -> None:
     """Print overall counts and per-route latency percentiles."""
     total = sum(len(values) for values in latencies.values()) + sum(errors.values())
@@ -88,7 +93,7 @@ def print_summary(
     if errors:
         print("Error types: " + ", ".join(f"{key}={value}" for key, value in sorted(errors.items())))
     print("Latency by route (ms):")
-    for path, _ in ROUTES:
+    for path, _ in routes:
         values = latencies[path]
         if not values:
             print(f"  {path:12} no completed requests")
@@ -102,6 +107,7 @@ def print_summary(
 async def main(argv: Sequence[str] | None = None) -> None:
     """Run the configured workers and report their request statistics."""
     args = parse_args(argv)
+    routes = [(path, 1) for path in args.routes] if args.routes else ROUTES
     latencies: dict[str, list[float]] = defaultdict(list)
     statuses: Counter[str] = Counter()
     errors: Counter[str] = Counter()
@@ -110,9 +116,10 @@ async def main(argv: Sequence[str] | None = None) -> None:
     timeout = httpx.Timeout(10.0)
     async with httpx.AsyncClient(timeout=timeout) as client:
         await asyncio.gather(
-            *(worker(client, args.base_url, deadline, latencies, statuses, errors) for _ in range(args.concurrency))
+            *(worker(client, args.base_url, deadline, latencies, statuses, errors, routes)
+              for _ in range(args.concurrency))
         )
-    print_summary(time.perf_counter() - started, latencies, statuses, errors)
+    print_summary(time.perf_counter() - started, latencies, statuses, errors, routes)
 
 
 if __name__ == "__main__":
