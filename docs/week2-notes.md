@@ -47,7 +47,8 @@ This approximates overlap and does not synchronize individual sampling ticks.
 It saves per-round RPS, means, sample standard deviations and percentage
 degradation relative to baseline in evidence/overhead-results.json.
 
-The Administrator helper's two 10-second pairs are a smoke check only.
-The live smoke result and paired async comparison are pending. Unit tests
-use simulated rates and cannot establish profiler overhead. The formal
-under-2% review run and hidden sleep demonstration remain outstanding.
+Day 10 superseded the draft with a smoke check, six A/B pairs and four
+A/A pairs. Control variation reached 3.50%, leaving the overhead goal
+unresolved. Blind reports located both sleep call sites but could not
+name the native function. See the [mid-project review](mid-review.md)
+for measurements, the mystery flamegraph and reproduction steps.

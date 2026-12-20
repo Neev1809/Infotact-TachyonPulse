@@ -35,28 +35,45 @@ The acceptance test requires the profiler-only report to identify time.sleep und
 
 | Case | Evidence and result |
 | --- | --- |
-| Original /block | The previous [captured stacks](../evidence/stacks.txt) contain 5,110 samples ending at target_app.py:block:40, or 33.86% of 15,092 folded weights. Profile-only detection locates that line but fails to name time.sleep. The separate source-assisted check identifies time.sleep. A new paired case is pending. |
-| Mystery /report | A two-second connectivity check returned 154 HTTP 200 responses across the four routes, including 36 on /report. No request failed. The blind profile, comparison with source and dashboard inspection are pending. |
+| [Original /block](../evidence/chaotic-samples.txt) | PID 21544. The leading leaf was target_app.py:block:40 with 5,353 of 13,638 folded samples (39.25%). Source inspection confirmed time.sleep(0.05) on line 40. |
+| [Mystery /report](../evidence/mystery-samples.txt) | PID 9900. The leading leaf was mystery_helpers.py:fetch_page:13 with 13,550 of 14,658 folded samples (92.44%). Source inspection confirmed time.sleep(0.05) on line 13. |
 
-The leading profile-only row for the existing capture was:
+Each unmodified app ran under 60 seconds of mixed traffic from ten workers. The original received 2,288 requests including 420 to /block. The mystery app received 4,412 including 1,092 to /report. All returned HTTP 200. Each 15-second attach reported 15,000 samples. The profiler printed error rates of 9.08 and 2.28 respectively. The percentages below use each saved file's folded total.
+
+Leading rows from the two blind reports, followed by their stack endings
 
 ```text
-    5110   33.86%  target_app.py:block:40       hot leaf only    loop heuristic
+    5353   39.25%  target_app.py:block:40       hot leaf only    loop heuristic
+   13550   92.44%  mystery_helpers.py:fetch_page:13 hot leaf only    loop heuristic
+
+routing.py:run_endpoint_function:388 -> target_app.py:block:40
+routing.py:run_endpoint_function:388 -> mystery_app.py:report:45
+  -> mystery_app.py:assemble_summary:40 -> mystery_helpers.py:collect_items:5
+  -> mystery_helpers.py:read_entries:9 -> mystery_helpers.py:fetch_page:13
 ```
 
-The path includes BaseEventLoop._run_once, Handle._run, RequestResponseCycle.run_asgi and routing.py:run_endpoint_function:388 before the leaf. The folded row ends at the Python handler. There is no separate time.sleep frame to recover from that row.
+**Both failed the strict test.** The paths match the source down to the precise call sites. Neither folded file contains a time.sleep frame, so the samples alone cannot identify the native function. The normal detector checks source lines only in target_app.py. This explains the difference in its output for the mystery and original captures respectively.
+
+```text
+No matching blocker candidates.
+    5353   39.25%  time.sleep                   source line      loop heuristic
+```
+
+**Dashboard.** Searching for report highlighted two frames. Zooming into the broad pink report:45 bar showed four nearly equal-width layers above it. Almost every sample in that branch reached fetch_page:13. Hovering over the top bar showed 13,550 samples (92.4% of the full profile). The blocker panel displayed “No matching call paths.”
+
+![Zoomed report path and fetch_page sample count](../evidence/mystery-flamegraph.jpg)
 
 ## Demo script
 
 1. Open Administrator PowerShell in the repository and run `.\.venv\Scripts\Activate.ps1`. Confirm `python --version` reports Python 3.15.3. Leave ports 8000 and 8001 available.
 2. On a prepared machine with unused output paths, run `python scripts/day10.py all` once. Expect a smoke check, then the default audit, an automatic 250 Hz comparison if required, and two detection runs. Allow about 15 to 26 minutes. Wait for “Review stage complete.” Existing results are protected. For a presentation with saved evidence, skip directly to step 3.
 3. Run `Get-Content evidence/overhead-results.json` and inspect every pair, client CPU, control difference and interpretation. If present, use `Get-Content evidence/overhead-250hz.json` for the comparison.
-4. Run `python -m tachyonpulse blockers --input evidence/mystery-samples.txt --profile-only --show-stack`. Record the exact reported leaf and path before comparing with the helper source. Repeat with `evidence/chaotic-samples.txt`. For the earlier case run `python -m tachyonpulse blockers --input evidence/stacks.txt --profile-only --show-stack`.
+4. Run `python -m tachyonpulse blockers --input evidence/mystery-samples.txt --profile-only --show-stack` and `python -m tachyonpulse blockers --input evidence/chaotic-samples.txt --profile-only --show-stack`. Look for fetch_page:13 and block:40. Repeat both commands without `--profile-only --show-stack` to see the normal detector identify time.sleep only in the original case.
 5. Run `python -m tachyonpulse serve` to start the API on 8100. In a second terminal run `Set-Location dashboard`, then `npm ci` on a fresh checkout and `npm run dev -- --host localhost --port 5173 --strictPort`. Open [the dashboard](http://localhost:5173/). Choose the mystery file, search for `report`, click the matching frame and follow its children upward. Compare with `block:40` in the original profile.
 
 ## Known gaps
 
-The required measurements and mystery call path must come from the Administrator run. Client timings alone cannot prove a culprit. The dashboard's normal blocker panel can consult the original simulator source, so the blind CLI output must be recorded first. See [review concepts](concepts.md).
+The control variation and near-saturated client leave the overhead target unresolved. The Python stacks locate both callers, but naming the native call requires additional evidence. The loop attribution is heuristic. A wide frame can also represent CPU work or ordinary waiting. See [review concepts](concepts.md).
 
 ## Plan for Weeks 3 and 4
 
