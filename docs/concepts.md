@@ -1,0 +1,35 @@
+# TachyonPulse review questions
+
+## Why does sampling usually cost less than tracing?
+
+Tracing records events such as function calls and returns. A hot loop can produce millions of those events. Sampling checks the stack periodically, so the observation rate depends mainly on the chosen frequency. A short call can happen between checks. I use the benchmark to measure how much throughput changes on my machine.
+
+## Why can one blocking call delay unrelated requests?
+
+The event loop schedules many coroutines on one thread. When a handler calls time.sleep, that thread cannot advance another ready task until the call returns. Requests on the same loop can queue up. Another process or worker with its own loop may still respond. An awaited asyncio.sleep lets the loop run other tasks during the wait.
+
+## How does an external profiler see a running stack?
+
+Python's sampling profiler reads the running interpreter's memory and reconstructs the chain of active calls. By default execution continues during that read. The stack can change partway through, so some reads may fail or be inconsistent. The optional blocking mode trades a pause for consistency.
+
+## How do I read a flamegraph?
+
+Start at the bottom and follow one stack upward from caller to callee. A wider frame means more sample weight passed through that function, including work in its children. Horizontal position groups paths together. It does not show when a call happened. Adding the widths of a parent and child would count shared samples twice.
+
+## What does a folded stack contain?
+
+The line `main;report;render 42` means the profiler assigned weight 42 to that call path. Each semicolon separates frames. Another path starting with main and report adds to those same parent totals. A weight of 42 alone tells me neither the number of invocations nor their duration in milliseconds.
+
+## What can our detector get wrong?
+
+I look for a task marker or a loop frame, then inspect the last frame for a synchronous operation. For the original simulator only, the normal mode can match a filename, function and line to a time.sleep call in the local source. A changed checkout can mislead that lookup. A busy callback can also be perfectly legitimate. In profile-only mode, a frequently sampled helper is a lead. If the native callee is missing, I cannot tell from that helper's name whether it slept, waited on a lock or computed something.
+
+## Why match the Python minor versions?
+
+The profiler needs to interpret CPython's internal data structures, which can change across releases. Python requires matching minor versions for attachment, so I run both processes with the project's Python 3.15 venv. If either interpreter is a prerelease, the exact version must match.
+
+## References
+
+- [Python 3.15 sampling profiler](https://docs.python.org/3.15/library/profiling.sampling.html) covers external reads, sampling versus tracing, blocking mode and version compatibility.
+- [Python 3.15 asyncio development guide](https://docs.python.org/3.15/library/asyncio-dev.html) describes the event-loop thread and blocking code.
+- [Recorded detector rules](week2-async-notes.md) and [folded evidence](../evidence/stacks.txt) show what this project can actually identify.
