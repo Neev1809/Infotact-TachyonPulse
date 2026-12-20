@@ -32,6 +32,7 @@ def build_parser() -> argparse.ArgumentParser:
     attach.add_argument("--pid", type=int, required=True, help="Target process ID")
     attach.add_argument("--duration", type=positive_duration, default=10, help="Positive whole seconds (default: 10)")
     attach.add_argument("--out", help="Save a profile to a file (default: print pstats)")
+    attach.add_argument("--sampling-rate", help="Profiler sampling rate, e.g. 250hz (default: 1khz)")
     attach.add_argument("--format", choices=("pstats", "collapsed"), default="pstats",
                         help="Binary pstats with --out, or collapsed text stacks (requires --out)")
     scope = attach.add_mutually_exclusive_group()
@@ -72,6 +73,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         if args.command == "attach":
             extra_args = ["--async-aware"] if args.async_aware else []
+            if args.sampling_rate:
+                extra_args.extend(["--sampling-rate", args.sampling_rate])
             if args.format == "collapsed":
                 if args.out is None:
                     parser.error("--format collapsed requires --out")
