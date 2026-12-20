@@ -40,3 +40,17 @@ def test_percentage_includes_idle_samples():
 def test_empty_and_malformed():
     assert find_blockers([]) == []
     assert find_blockers(["", "broken", f"{LOOP};;time.sleep 2", f"{LOOP};time.sleep -2"]) == []
+
+
+def test_blind_hotspot_never_consults_source(monkeypatch):
+    def refuse_read():
+        raise AssertionError("Source consulted during blind analysis")
+
+    monkeypatch.setattr("tachyonpulse.blocker.detector._sleep_sites", refuse_read)
+    rows = [f"{LOOP};service.py:request:12;module.py:helper:23 99",
+            f"{LOOP};service.py:request:12;time.sleep 1"]
+    hot, explicit = find_blockers(rows, profile_only=True)
+    assert hot["leaf_function"] == "module.py:helper:23"
+    assert hot["basis"] == "hot leaf only"
+    assert explicit["leaf_function"] == "time.sleep"
+    assert explicit["stack"][-2] == "service.py:request:12"

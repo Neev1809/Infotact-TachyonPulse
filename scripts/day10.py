@@ -66,7 +66,7 @@ def capture(pid, name, port, routes=()):
             sys.exit("Load ended before capture.")
         run("-m", "tachyonpulse", "attach", "--pid", pid, "--duration", "15",
             "--format", "collapsed", "--out", str(file))
-        run("-m", "tachyonpulse", "blockers", "--input", str(file))
+        run("-m", "tachyonpulse", "blockers", "--input", str(file), "--profile-only", "--show-stack")
         if load.wait(timeout=85):
             sys.exit("Load failed. Preserve the capture for investigation.")
     finally:

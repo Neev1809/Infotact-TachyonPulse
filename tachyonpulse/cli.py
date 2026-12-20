@@ -26,6 +26,9 @@ def build_parser() -> argparse.ArgumentParser:
     commands.add_parser("serve", help="Serve local evidence on http://127.0.0.1:8100")
     blockers = commands.add_parser("blockers", help="List likely loop blockers in folded stacks")
     blockers.add_argument("--input", required=True, type=Path, help="Collapsed text profile")
+    blockers.add_argument("--profile-only", action="store_true",
+                          help="Skip source inference and show unresolved callback hotspots (>=1%%)")
+    blockers.add_argument("--show-stack", action="store_true", help="Print complete caller paths")
     blockers.add_argument("--threshold-pct", type=float, default=0, help="Minimum share of valid samples")
 
     attach = commands.add_parser("attach", help="Profile a running Python process")
@@ -63,11 +66,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "blockers":
             if not 0 <= args.threshold_pct <= 100:
                 parser.error("--threshold-pct must be between 0 and 100")
-            hits = find_blockers(read_folded(args.input), args.threshold_pct)
+            hits = find_blockers(read_folded(args.input), args.threshold_pct,
+                                 profile_only=args.profile_only)
+            if args.profile_only:
+                print("Profile only. Hot leaves are unconfirmed and do not identify native calls.")
             print(f"{'Samples':>8} {'Share':>8}  {'Likely blocker':<28} {'Basis':<16} Attribution")
             for h in hits:
                 print(f"{h['samples']:8} {h['percent_of_total']:7.2f}%  "
                       f"{h['leaf_function']:<28} {h['basis']:<16} {h['attribution']}")
+                if args.show_stack:
+                    print("  " + " -> ".join(h["stack"]))
             if not hits:
                 print("No matching blocker candidates.")
             return 0

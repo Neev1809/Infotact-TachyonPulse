@@ -21,9 +21,9 @@ def _sleep_sites():
             and ast.unparse(call.func) == "time.sleep"}
 
 
-def _classify(stack):
+def _classify(stack, profile_only):
     leaf = stack[-1]
-    if leaf in _sleep_sites():
+    if not profile_only and leaf in _sleep_sites():
         return "time.sleep", "source line"
     if leaf == "time.sleep" or ":time.sleep:" in leaf or leaf.startswith("time.py:sleep:"):
         return "time.sleep", "explicit frame"
@@ -34,11 +34,13 @@ def _classify(stack):
     return None
 
 
-def find_blockers(folded_lines, threshold_pct=0.0):
+def find_blockers(folded_lines, threshold_pct=0.0, *, profile_only=False):
     """Use built-in <task> attribution or a thread-loop fallback heuristic.
 
     These are candidate blockers, not measured stalls. Aggregate identical
     paths and filter by percent of all valid samples before rounding.
+    In profile-only mode, never consult source. Report recurring callback
+    leaves separately as unconfirmed hotspots, not identified sleep calls.
     """
     paths = Counter()
     for line in folded_lines:
@@ -55,7 +57,12 @@ def find_blockers(folded_lines, threshold_pct=0.0):
         task = next((s for s in reversed(stack) if s.startswith("<task>")), None)
         if not task and not any("_run_once" in s or "run_forever" in s for s in stack):
             continue
-        if match := _classify(stack):
+        match = _classify(stack, profile_only)
+        if (profile_only and not match and percent >= 1
+                and (task or any("Handle._run:" in frame for frame in stack))
+                and not any(idle in stack[-1] for idle in ("._poll:", ".select:", "tasks.py:sleep:"))):
+            match = stack[-1], "hot leaf only"
+        if match:
             name, basis = match
             results.append(dict(leaf_function=name, stack=list(stack), samples=count,
                                 percent_of_total=percent, attribution=task or "loop heuristic",
