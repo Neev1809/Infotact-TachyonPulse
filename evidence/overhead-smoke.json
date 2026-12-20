@@ -1,0 +1,102 @@
+{
+  "pid": 21544,
+  "seconds": 10,
+  "rounds": 2,
+  "controls": 2,
+  "sampling_rate": null,
+  "output": "evidence/overhead-smoke.json",
+  "concurrency": 10,
+  "smoke": true,
+  "warmup_seconds": 10,
+  "routes": [
+    "/ok",
+    "/health"
+  ],
+  "ab": [
+    {
+      "baseline": {
+        "rps": 564.3070825475995,
+        "requests": 5649,
+        "elapsed": 10.010507000013604,
+        "client_cpu_pct": 98.6
+      },
+      "profiled": {
+        "rps": 585.5747160568044,
+        "requests": 5861,
+        "elapsed": 10.008970399998361,
+        "client_cpu_pct": 99.6
+      }
+    },
+    {
+      "profiled": {
+        "rps": 587.0178352904612,
+        "requests": 5875,
+        "elapsed": 10.008213799999794,
+        "client_cpu_pct": 99.6
+      },
+      "baseline": {
+        "rps": 537.7198916491911,
+        "requests": 5383,
+        "elapsed": 10.010788300001877,
+        "client_cpu_pct": 99.4
+      }
+    }
+  ],
+  "aa": [
+    {
+      "control1": {
+        "rps": 538.070032985828,
+        "requests": 5387,
+        "elapsed": 10.011707900004694,
+        "client_cpu_pct": 99.6
+      },
+      "control2": {
+        "rps": 592.8365615451942,
+        "requests": 5932,
+        "elapsed": 10.00613050001266,
+        "client_cpu_pct": 99.0
+      }
+    },
+    {
+      "control2": {
+        "rps": 566.5166804349551,
+        "requests": 5671,
+        "elapsed": 10.010296599997673,
+        "client_cpu_pct": 99.6
+      },
+      "control1": {
+        "rps": 587.0809793185966,
+        "requests": 5876,
+        "elapsed": 10.008840700000292,
+        "client_cpu_pct": 99.1
+      }
+    }
+  ],
+  "summary": {
+    "ab": {
+      "baseline": {
+        "mean_rps": 551.0134870983953,
+        "stdev_rps": 18.799982976965822
+      },
+      "profiled": {
+        "mean_rps": 586.2962756736329,
+        "stdev_rps": 1.0204393961794784
+      },
+      "difference_pct": -6.403253169180055
+    },
+    "aa": {
+      "control1": {
+        "mean_rps": 562.5755061522123,
+        "stdev_rps": 34.65597250427066
+      },
+      "control2": {
+        "mean_rps": 579.6766209900746,
+        "stdev_rps": 18.61096641307376
+      },
+      "difference_pct": -3.0397901527613698
+    },
+    "noise_pct": 3.0397901527613698,
+    "interpretation": "A/A noise is at least 2%. This run cannot establish the target.",
+    "peak_client_cpu_pct": 99.6
+  }
+}

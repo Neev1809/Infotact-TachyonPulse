@@ -8,7 +8,16 @@ TachyonPulse uses Python 3.15 to sample a running process from outside. It can c
 
 ## Overhead audit
 
-**Status.** The Administrator smoke test and official measurements are pending. No measured A/B or A/A result is available yet. The under-2% goal remains unproven. No completed rounds have been discarded.
+**Result.** The [official audit](../evidence/overhead-results.json) cannot establish overhead below 2%. The two unprofiled controls differed by 3.50%, exceeding the 2% threshold on their own. All six A/B and four A/A pairs are included. No rounds were discarded.
+
+| Arm | Mean requests/s | Sample standard deviation (requests/s) |
+| --- | ---: | ---: |
+| Baseline | 597.32 | 25.18 |
+| Profiled at 1 kHz | 628.47 | 48.79 |
+| Control 1 | 617.10 | 55.46 |
+| Control 2 | 595.51 | 55.46 |
+
+Signed degradation was **−5.21%**. Throughput was higher while profiling, but this experiment cannot establish a speedup. Client CPU ranged from 98.9% to 99.7% of one logical processor, so the load generator may have limited throughput. The signed degradation did not reach +2%, so the runner skipped 250 Hz. The separate [smoke check](../evidence/overhead-smoke.json) recorded −6.40% degradation and 3.04% control noise. Both files retain full precision.
 
 **Machine.** Intel Core i7-13620H, 10 physical cores and 16 logical processors, 24 GiB installed RAM, Windows 11 Home Single Language build 26300, Python 3.15.3. The operator confirmed mains power, Best performance mode, closed browsers and heavy apps, and paused IDE indexing. The preflight check independently showed AC power and the Balanced power plan. The plan name alone does not verify the selected performance mode.
 
