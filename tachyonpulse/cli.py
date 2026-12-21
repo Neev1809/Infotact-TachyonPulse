@@ -8,6 +8,7 @@ from collections.abc import Sequence
 
 from tachyonpulse.sampler.attach import AttachError, run_attach, run_dump
 from tachyonpulse.blocker.detector import find_blockers
+from tachyonpulse.diff.engine import diff_profiles
 from tachyonpulse.flamegraph import read_folded
 
 
@@ -24,6 +25,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="tachyonpulse", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("serve", help="Serve local evidence on http://127.0.0.1:8100")
+    diff = commands.add_parser("diff", help="Compare folded profiles by leaf share")
+    diff.add_argument("before", type=Path)
+    diff.add_argument("after", type=Path)
+    diff.add_argument("--min-samples", type=int, default=30)
+    diff.add_argument("--threshold", type=float, default=2, help="Absolute percentage points")
     blockers = commands.add_parser("blockers", help="List likely loop blockers in folded stacks")
     blockers.add_argument("--input", required=True, type=Path, help="Collapsed text profile")
     blockers.add_argument("--profile-only", action="store_true",
@@ -58,6 +64,28 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        if args.command == "diff":
+            for path in (args.before, args.after):
+                if path.stat().st_size == 0:
+                    raise ValueError(f"Empty profile: {path}")
+            result = diff_profiles(read_folded(args.before), read_folded(args.after),
+                                   args.min_samples, args.threshold)
+            print(f"Samples: {result.before_total} before, {result.after_total} after")
+            for title, rows in (("Regressions", result.regressions),
+                                ("Improvements", result.improvements),
+                                ("New", result.new), ("Removed", result.removed)):
+                print(f"\n{title} ({len(rows)})")
+                if rows:
+                    print(" Before    After      Change      Samples A/B    Function")
+                for row in rows[:10]:
+                    label = "" if row["significant"] else " (within noise)"
+                    if row.get("basis"):
+                        label += " (inclusive)"
+                    print(f"{row['before_pct']:7.2f}% {row['after_pct']:7.2f}% "
+                          f"{row['delta_pct_points']:+8.2f} pp "
+                          f"{row['before_samples']:7}/{row['after_samples']:<7}  "
+                          f"{row['name']}{label}")
+            return 0
         if args.command == "serve":
             import uvicorn
 
@@ -94,4 +122,3 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (AttachError, OSError, ValueError) as exc:
         print(exc)
         return 1
-
