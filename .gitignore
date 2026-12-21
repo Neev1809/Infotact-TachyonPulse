@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 *.bin
 *.html
+!evidence/*.html
 !dashboard/index.html
 node_modules/
 .env

@@ -52,3 +52,18 @@ def test_match_changed_filename_and_line():
                            ["tid:2;b.py:score:5 80", "idle 20"])
     assert result.regressions[0]["name"] == "score"
     assert not result.new and not result.removed
+
+
+def test_offline_report(tmp_path):
+    from tachyonpulse.cli import main
+
+    a, b, out = [tmp_path / name for name in ("a", "b", "report.html")]
+    assert main(["diff", str(a), str(b)]) == 1
+    a.write_text("compute_score 10\n</script><script> 90")
+    b.touch()
+    assert main(["diff", str(a), str(b)]) == 1
+    b.write_text("compute_score 80\n</script><script> 20")
+    assert main(["diff", str(a), str(b), "--out", str(out)]) == 0
+    html = out.read_text(encoding="utf-8")
+    assert "compute_score" in html and "application/json" in html and "<svg" in html
+    assert "https://" not in html and "</script><script>" not in html

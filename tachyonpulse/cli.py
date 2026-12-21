@@ -26,6 +26,7 @@ def build_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("serve", help="Serve local evidence on http://127.0.0.1:8100")
     diff = commands.add_parser("diff", help="Compare folded profiles by leaf share")
+    diff.add_argument("--out", type=Path, help="Offline HTML comparison")
     diff.add_argument("before", type=Path)
     diff.add_argument("after", type=Path)
     diff.add_argument("--min-samples", type=int, default=30)
@@ -70,6 +71,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                     raise ValueError(f"Empty profile: {path}")
             result = diff_profiles(read_folded(args.before), read_folded(args.after),
                                    args.min_samples, args.threshold)
+            if args.out:
+                from tachyonpulse.diff.report import export_html
+
+                if args.out.resolve() in (args.before.resolve(), args.after.resolve()):
+                    raise ValueError("Choose an output separate from both input profiles")
+                export_html(result, args.out)
             print(f"Samples: {result.before_total} before, {result.after_total} after")
             for title, rows in (("Regressions", result.regressions),
                                 ("Improvements", result.improvements),
