@@ -29,3 +29,20 @@ The defaults require at least 30 combined samples and an absolute change strictl
 Python thread IDs and source line numbers vary across runs. We match Python frames by qualified function name, allowing app_v1.py and app_v2.py to align. Same-named functions in different modules can merge. Renaming or inlining can look like removal or addition. Sampling variance, different route mixes, idle time and throughput can shift shares without a code change. A smaller share alone does not prove a speedup.
 
 The dashboard uses d3-flame-graph 5.0.0's documented setColorMapper. The standalone report embeds JSON, HTML tables and a static SVG flamegraph with hover titles. It needs no external scripts or server. The ignore exception `!evidence/*.html` allows reports to be committed while the general HTML rule remains.
+
+## Capture log and load results
+
+The Administrator PowerShell transcript reported 20,000 samples in 20 seconds for each run. The folded counts below are the denominators used in the report. The gaps of 2,510 and 1,657 agree with the reported profiler error rates after rounding. If failures concentrate in particular functions, normalising cannot correct that bias.
+
+| Measurement | A | B |
+|---|---:|---:|
+| Valid folded samples | 17,490 | 18,343 |
+| Profiler error rate | 12.55% | 8.29% |
+| Completed HTTP requests | 17,264 | 10,773 |
+| HTTP errors | 0 | 0 |
+| Requests per second | 287.59 | 179.38 |
+| /work requests | 5,809 | 3,596 |
+| /work median latency (ms) | 29.73 | 56.06 |
+| /work p95 latency (ms) | 58.24 | 85.86 |
+
+Both runs used the same load settings. Slower responses reduced the number of requests completed in the fixed window. These end-to-end measurements support the direction of the change, but include queueing and other request processing.
