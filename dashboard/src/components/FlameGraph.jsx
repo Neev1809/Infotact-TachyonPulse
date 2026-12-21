@@ -41,6 +41,10 @@ export default function FlameGraph({ tree, search, path }) {
         .setSearchHandler(found => setMatches(found.length))
         .setColorMapper(node => {
           if (node.highlight) return '#ff63b3'
+          if ('delta' in node.data) {
+            if (!node.data.significant) return '#d5dce4'
+            return node.data.delta > 0 ? '#ff937c' : '#72d5c4'
+          }
           const name = node.data.name
           if (name.startsWith('target_app.py:')) return '#ffb37d'
           if (name.startsWith('<task>')) return '#b6acf9'
@@ -68,6 +72,7 @@ export default function FlameGraph({ tree, search, path }) {
     </div>
     <div className="detail">
       <code>{frame?.name ?? tree.name}</code>
+      {'delta' in tree && <span>{(frame ?? tree).before} → </span>}
       <span>{(frame ?? tree).value.toLocaleString('en-US')} samples</span>
       <strong>{tree.value ? (100 * (frame ?? tree).value / tree.value).toFixed(1) : 0}%</strong>
     </div>

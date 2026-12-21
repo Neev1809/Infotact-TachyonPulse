@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import FlameGraph from './components/FlameGraph'
 
+import Compare from './components/Compare'
+
 async function request(path, signal) {
   const response = await fetch('http://localhost:8100/api/' + path, { signal })
   if (!response.ok) throw new Error((await response.json()).detail)
@@ -12,6 +14,7 @@ function failure(error) {
 }
 
 export default function App() {
+  const [compare, setCompare] = useState(false)
   const [files, setFiles] = useState([])
   const [file, setFile] = useState('')
   const [tree, setTree] = useState(null)
@@ -26,14 +29,14 @@ export default function App() {
     request('files', controller.signal).then(names => {
       if (controller.signal.aborted) return
       setFiles(names)
-      if (!names.length) setError('No folded profiles in evidence. Capture with --format collapsed.')
+      if (!names.length) setError('Files have no samples. No folded profiles in evidence. Capture with --format collapsed.')
       setFile(names[0] ?? '')
     }).catch(e => { if (!controller.signal.aborted) setError(failure(e)) })
     return () => controller.abort()
   }, [refresh])
 
   useEffect(() => {
-    if (!file) return
+    if (!file || compare) return
     const controller = new AbortController()
     const query = '?file=' + encodeURIComponent(file)
     Promise.all(['flamegraph', 'blockers'].map(route =>
@@ -43,7 +46,7 @@ export default function App() {
       setHits(records)
     }).catch(e => { if (!controller.signal.aborted) setError(failure(e)) })
     return () => controller.abort()
-  }, [file])
+  }, [file, compare])
 
   function choose(name) {
     setTree(null)
@@ -61,6 +64,15 @@ export default function App() {
       TachyonPulse <small>Local profiles</small>
     </div></header>
     <main>
+      <nav aria-label="Mode">
+        {['Single profile', 'Compare'].map((name, i) =>
+          <button key={name} aria-pressed={compare === Boolean(i)}
+            onClick={() => { setCompare(Boolean(i)); if (files.length) choose(file) }}>{name}</button>)}
+        <button onClick={() => { choose(''); setFiles([]); setRefresh(n => n + 1) }}>Refresh</button>
+      </nav>
+      {compare ? (error ? <section role="alert">{error}</section> :
+        !files.length ? <section role="status">Loading profiles…</section> :
+        <Compare files={files} request={request} failure={failure} />) : <>
       <div className="intro">
         <div><h1>Flamegraph</h1>
           <p>Width shows each call path’s share of the recorded samples.</p>
@@ -70,7 +82,6 @@ export default function App() {
             onChange={e => choose(e.target.value)}>
             {files.map(name => <option key={name}>{name}</option>)}
           </select>
-          <button onClick={() => { choose(''); setFiles([]); setRefresh(n => n + 1) }}>Refresh</button>
         </div>
       </div>
       {error ? <section role="alert">{error}</section> : !tree ?
@@ -98,6 +109,7 @@ export default function App() {
                 <li key={i}><code>{s}</code></li>)}</ol></>}
           </section>
         </div>}
+      </>}
     </main>
   </>
 }

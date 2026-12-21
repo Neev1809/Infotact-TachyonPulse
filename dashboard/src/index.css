@@ -39,3 +39,26 @@ code,.d3-flame-graph .d3-flame-graph-label { font: 600 13px Consolas,monospace; 
   .detail { flex-wrap:wrap }
   h1 { font-size:26px }
 }
+
+nav { display:flex; gap:6px; margin:20px 0 }
+nav button:last-child { margin-left:auto }
+nav button[aria-pressed=true] { background:#173854; color:white }
+.comparison { grid-template-columns:minmax(0,1fr) minmax(490px,46%) }
+.comparison h2 { margin:0 }
+.legend { display:flex; flex-wrap:wrap; gap:12px }
+.legend b { border-left:10px solid #d5dce4; padding-left:5px }
+.legend b:first-child { border-color:#ff937c }
+.legend b:nth-child(2) { border-color:#72d5c4 }
+.results { overflow:auto; max-height:68vh }
+.results table { width:100%; border-spacing:0; text-align:right; font:13px system-ui; font-variant-numeric:tabular-nums }
+.results :is(th,td) { padding:9px 5px; border-bottom:1px solid #e1e6ee; white-space:nowrap }
+.results :is(th,td):first-child { text-align:left; white-space:normal }
+.results th { position:sticky; top:0; background:#f3f7fa }
+.results tr { cursor:pointer }
+.results tr:hover { background:#eff7fa }
+.results button { text-align:left; padding:2px; border:none; overflow-wrap:anywhere; font:600 13px Consolas,monospace }
+.results button[aria-pressed=true] { background:#ffe2f1 }
+.results small { display:block; color:#59697c; font-size:12px }
+.regression :is(small,td:nth-child(4)) { color:#ad351e }
+.improvement :is(small,td:nth-child(4)) { color:#006957 }
+@media(max-width:960px) { .comparison { grid-template-columns:1fr } }
