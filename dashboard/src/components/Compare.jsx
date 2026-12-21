@@ -21,7 +21,8 @@ export default function Compare({ files, request, failure }) {
   }, [before, after, request, failure])
 
   function selector(title, current, update) {
-    return <label>{title} <select value={current} onChange={e => {
+    return <label>{title} <select aria-label={title} value={current} onChange={e => {
+      if (e.target.value === current) return
       setData(null)
       setSearch('')
       setError('')
