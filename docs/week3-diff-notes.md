@@ -19,3 +19,13 @@ The [planned change](../simulator/regression_demo/README.md) was a threefold inc
 The only flagged self regression matched the prediction. Four unchanged functions lost share. The larger scoring workload, route mix and time spent waiting may account for those apparent improvements. We did not measure independent speedups.
 
 With Vite and the local API running, [Compare](../evidence/demo-dashboard.png) showed a wide coral compute_score frame and the same first row as the CLI. Selecting it produced six matching frames. The [HTML report](../evidence/demo-diff.html) opened offline in Chrome with 154 SVG rectangles.
+
+## Reading the comparison
+
+Each side divides counts by its own valid sample total. A move from 20/100 to 50/200 is a rise from 20% to 25%, or +5 percentage points. The ratio is 1.25. A zero baseline has no defined ratio. Self counts the final frame, inclusive counts a function once per stack sample even under recursion. The tree uses inclusive path counts and keeps removed nodes at zero after width.
+
+The defaults require at least 30 combined samples and an absolute change strictly above 2 percentage points. Everything else is marked “within noise”. This is a screening rule, not a confidence interval. New and removed entries keep their own counts. Tree colours describe individual paths, so a function spread over several paths can differ from its row.
+
+Python thread IDs and source line numbers vary across runs. We match Python frames by qualified function name, allowing app_v1.py and app_v2.py to align. Same-named functions in different modules can merge. Renaming or inlining can look like removal or addition. Sampling variance, different route mixes, idle time and throughput can shift shares without a code change. A smaller share alone does not prove a speedup.
+
+The dashboard uses d3-flame-graph 5.0.0's documented setColorMapper. The standalone report embeds JSON, HTML tables and a static SVG flamegraph with hover titles. It needs no external scripts or server. The ignore exception `!evidence/*.html` allows reports to be committed while the general HTML rule remains.

@@ -28,6 +28,12 @@ I look for a task marker or a loop frame, then inspect the last frame for a sync
 
 The profiler needs to interpret CPython's internal data structures, which can change across releases. Python requires matching minor versions for attachment, so I run both processes with the project's Python 3.15 venv. If either interpreter is a prerelease, the exact version must match.
 
+## Differential flamegraphs
+
+In Compare, a frame's width shows the fraction of after samples following that path. Coral means its share rose beyond the filter, teal means it fell and grey means the change stayed within noise. Removed paths have no width, so check the table too.
+
+A longer recording can collect twice as many samples without changing the workload. Dividing counts by each capture's total makes those shares comparable. A causal explanation remains unverified until the workload and code change have been checked independently.
+
 ## References
 
 - [Python 3.15 sampling profiler](https://docs.python.org/3.15/library/profiling.sampling.html) covers external reads, sampling versus tracing, blocking mode and version compatibility.
