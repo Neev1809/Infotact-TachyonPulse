@@ -1,11 +1,13 @@
 """Read-only localhost API for folded profiles in the project's evidence folder."""
 
 import os
+from dataclasses import asdict
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
+from tachyonpulse.diff.engine import diff_profiles
 from tachyonpulse.blocker.detector import find_blockers
 from tachyonpulse.flamegraph import folded_to_tree, read_folded
 
@@ -55,3 +57,9 @@ def flamegraph(file: str):
 @app.get("/api/blockers")
 def blockers(file: str):
     return find_blockers(profile(file))
+
+
+@app.get("/api/diff")
+def compare(before: str, after: str, min_samples: int = Query(30, ge=1, le=10_000_000),
+            threshold: float = Query(2, ge=0, le=100)):
+    return asdict(diff_profiles(profile(before), profile(after), min_samples, threshold))

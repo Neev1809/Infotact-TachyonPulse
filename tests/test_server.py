@@ -37,3 +37,23 @@ def test_reject_paths(client, endpoint, name):
 def test_missing_and_invalid(client):
     assert client.get("/api/flamegraph?file=missing").status_code == 404
     assert client.get("/api/blockers?file=samples.txt").status_code == 422
+
+
+@pytest.mark.parametrize("name,status", [("../secret", 400), (r"sub\file", 400),
+                                         ("missing", 404), ("samples.txt", 422)])
+@pytest.mark.parametrize("side", ["before", "after"])
+def test_diff_files(client, name, status, side):
+    params = dict(before="example.folded", after="example.folded")
+    params[side] = name
+    assert client.get("/api/diff", params=params).status_code == status
+
+
+def test_diff_limits(client, tmp_path):
+    (tmp_path / "b.txt").write_text("idle 9\ntime.sleep 1")
+    url = "/api/diff?before=example.folded&after=b.txt"
+    assert client.get(url).json()["regressions"] == []
+    data = client.get(url + "&min_samples=10&threshold=5").json()
+    assert data["regressions"][0]["name"] == "idle"
+    assert data["tree"]["after"] == 10
+    for option in ("min_samples=0", "threshold=101", "threshold=nan"):
+        assert client.get(url + "&" + option).status_code == 422
