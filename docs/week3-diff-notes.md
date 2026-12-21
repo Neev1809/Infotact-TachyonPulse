@@ -3,3 +3,19 @@
 The saved help in [profiling-sampling-help.txt](profiling-sampling-help.txt) and fresh Python 3.15.3 `python -m profiling.sampling attach --help` both list `--diff-flamegraph BASELINE`. The [Python documentation](https://docs.python.org/3.15/library/profiling.sampling.html#differential-flame-graphs) shows how to record a binary baseline with `--binary -o baseline.bin` and use `--diff-flamegraph baseline.bin -o diff.html` on the second run. Width represents the current profile and colour encodes the comparison.
 
 TachyonPulse needs to compare two existing folded text files directly. It adds ranked self and inclusive function shares, sample counts, adjustable noise cutoffs and an evidence browser with a searchable comparison table.
+
+## Controlled experiment
+
+The [planned change](../simulator/regression_demo/README.md) was a threefold increase in compute_score loop iterations. The capture helper runs each app separately on port 8002 with the same 60-second load on /work, /render and /ok, and a 20-second collapsed capture. The default thresholds were unchanged.
+
+| Self samples | Before (17,490) | After (18,343) | Change in points |
+|---|---:|---:|---:|
+| compute_score | 6,136 (35.08%) | 11,595 (63.21%) | +28.13 |
+| render_page generator | 4,132 (23.62%) | 2,820 (15.37%) | −8.25 |
+| JSONEncoder.encode | 2,937 (16.79%) | 1,759 (9.59%) | −7.20 |
+| IocpProactor._poll | 1,182 (6.76%) | 159 (0.87%) | −5.89 |
+| render_page | 1,251 (7.15%) | 737 (4.02%) | −3.13 |
+
+The only flagged self regression matched the prediction. Four unchanged functions lost share. The larger scoring workload, route mix and time spent waiting may account for those apparent improvements. We did not measure independent speedups.
+
+With Vite and the local API running, [Compare](../evidence/demo-dashboard.png) showed a wide coral compute_score frame and the same first row as the CLI. Selecting it produced six matching frames. The [HTML report](../evidence/demo-diff.html) opened offline in Chrome with 154 SVG rectangles.
