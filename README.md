@@ -1,8 +1,8 @@
 # TachyonPulse
 
-**Zero-overhead production profiler for async and multi-threaded Python services.**
+**Local sampling profiler for async and multi-threaded Python services.**
 
-TachyonPulse attaches to a *running* Python process by PID, with no code changes and no restart, and streams a live, interactive flamegraph to your browser. It pinpoints exactly which coroutine is blocking your asyncio event loop.
+TachyonPulse attaches to a running Python process by PID without restarting it or editing its code. It streams a flamegraph and flags possible event-loop blockers for investigation.
 
 > Author: Neev Jain
 > Status: In development
@@ -17,25 +17,25 @@ Debugging performance in live Python services is painful, especially in mixed `a
 - They usually need code modifications or a service restart, which destroys the exact condition you are trying to observe.
 - A single synchronous call (`time.sleep()`, a huge `json.loads()`) inside an `async def` can freeze the whole event loop, and it is hard to find.
 
-TachyonPulse uses a **statistical sampling** approach and attaches externally, so the target process keeps running at near-full speed.
+TachyonPulse uses **statistical sampling** from a separate process. Sampling cost depends on the workload and capture settings.
 
 ## Example scenario
 
 A senior SRE sees a sudden p99 latency spike in a live FastAPI + background-worker service. Instead of restarting it:
 
 1. They point TachyonPulse at the running process ID.
-2. TachyonPulse samples OS thread stacks and asyncio task trees with async-aware stack walking.
-3. It isolates the rogue synchronous call blocking the event loop.
-4. The result renders as a live differential flamegraph in the browser.
+2. TachyonPulse collects repeated short profiles.
+3. They inspect the widest paths and the likely blockers in the live chart.
+4. They can also compare two saved captures in a separate dashboard mode.
 
 ## Features
 
 - **External PID attach**: sample a live process without pausing it or modifying its code.
 - **Async-aware stack walking**: reconstructs asyncio task and `await` chains alongside OS thread stacks.
-- **Event-loop blocker detector**: flags coroutines that hold the loop longer than a configurable threshold (e.g. 20 ms).
+- **Event-loop blocker detector**: ranks possible synchronous work by sample share. A candidate is a clue, not a measured stall duration.
 - **Differential flamegraphs**: compare two sets of samples (e.g. Commit A vs Commit B) to highlight functions that regressed in CPU time.
-- **Live dashboard**: real-time flamegraph and hung-process thread dumps over WebSockets.
-- **Hung-process snapshots**: automatically save full thread/coroutine traces when a target's health check times out.
+- **Live dashboard**: latest and rolling flamegraphs with likely blockers over a local WebSocket.
+- **Process snapshots**: capture a stack on demand. Health-triggered snapshots are planned for Week 4.
 - **Exportable reports**: self-contained HTML performance reports.
 
 ## Architecture
@@ -129,6 +129,18 @@ Select a folded file from evidence, search for `block:40`, or select a
 likely blocker to highlight its stack. The API on port 8100 reads saved
 profiles independently of the simulator. See [Week 2 notes](docs/week2-notes.md).
 
+### Watch a running process
+
+Use the Python 3.15 environment with the current requirements installed. In Administrator PowerShell at the project root, start the loopback backend. This example makes the default settings explicit.
+
+```powershell
+.\.venv\Scripts\python.exe -m tachyonpulse serve --interval 2 --rolling-seconds 30
+```
+
+Set `--interval` to 1–10 seconds and `--rolling-seconds` between that interval and 120. Each attach takes additional time. Start Vite in a regular terminal as above. Open [Live](http://localhost:5173/), select **Live**, refresh the process list and choose the target PID or enter it manually. Click **Connect**. Compare the latest window with recent history. **Pause** freezes the display and **Resume** jumps to the latest sample. **Disconnect** releases your subscription.
+
+The backend listens on 127.0.0.1:8100. Only the two local Vite origins on port 5173 are allowed by default. Keep the backend private and stop it after testing. See the [live notes](docs/week3-live-notes.md) for limits and measurements.
+
 ### Compare two saved profiles
 
 Run these from the repository root using the Python 3.15 environment.
@@ -172,11 +184,7 @@ tachyonpulse/
 
 Throughput degradation of the target service with TachyonPulse attached must stay **under 2%**.
 
-Measure with a load-testing tool (e.g. `wrk` or `locust`):
-
-```bash
-python benchmarks/overhead.py --target http://localhost:8000 --duration 60
-```
+See the [official audit](docs/mid-review.md) for the A/A noise check and the [live experiment](docs/week3-live-notes.md) for the shorter WebSocket comparison.
 
 ## Testing
 

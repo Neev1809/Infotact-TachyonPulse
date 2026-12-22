@@ -34,6 +34,16 @@ In Compare, a frame's width shows the fraction of after samples following that p
 
 A longer recording can collect twice as many samples without changing the workload. Dividing counts by each capture's total makes those shares comparable. A causal explanation remains unverified until the workload and code change have been checked independently.
 
+## How does live streaming work?
+
+The backend runs short captures in sequence. Each one ends before the next starts. It sends the latest flamegraph and likely blockers over one open WebSocket. Viewers watching the same PID share a sampler. Pausing freezes the display while new samples keep arriving.
+
+The short view makes a sudden change easy to spot. The rolling view adds stack counts from recent completed windows, so one unusual window has less influence. Startup and cleanup leave gaps between captures.
+
+## Why check the WebSocket Origin?
+
+A page from another website can try to open a socket to a local server. The backend checks the browser's Origin against the dashboard addresses before starting a sampler. A program outside the browser can supply its own Origin, so this check cannot authenticate local programs. See the [OWASP WebSocket guidance](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html#origin-header-validation).
+
 ## References
 
 - [Python 3.15 sampling profiler](https://docs.python.org/3.15/library/profiling.sampling.html) covers external reads, sampling versus tracing, blocking mode and version compatibility.

@@ -55,3 +55,9 @@ I waited for mixed traffic to finish and closed the dashboard subscription. I ra
 The [completed run](../evidence/live-overhead.json) measured **2.76% degradation**, above the 2% goal. I calculated 100 × (baseline mean − live mean) / baseline mean. Each live arm recorded 15 snapshots. Six invalid rows were excluded across those 45 snapshots. The sample weight of those rows is unknown.
 
 This small informal comparison is separate from the official audit. It has three pairs and no A/A control. Client CPU ranged from 97.1% to 98.8% of a logical processor. The target, client and server competed on the same laptop. A longer interval could reduce attach frequency at the cost of slower updates. That setting was not tested.
+
+## Week 3 summary
+
+The dashboard supports a single profile, [before/after comparison](week3-diff-notes.md) and live monitoring. Multiple viewers share captures. Search, zoom, pause, reconnect and target exit were exercised in the browser. All 83 Python tests passed, along with dashboard lint and build checks.
+
+Live updates averaged 2.25 seconds apart. Repeated attachment creates gaps, blocker names may rely on source inspection and the measured throughput cost exceeded the goal. Week 4 work remains for hung-process snapshots, search filtering polish, blocker alerts and dashboard export.
