@@ -9,14 +9,24 @@ from pathlib import Path
 import psutil
 
 from tachyonpulse.blocker.detector import find_blockers
-from tachyonpulse.flamegraph import folded_to_tree, read_folded
+from tachyonpulse.flamegraph import folded_to_tree, parse_folded
 from tachyonpulse.sampler.attach import build_attach_command, is_admin
+
+
+def live_rows(path):
+    """Keep valid rows from transient windows. Saved imports remain strict."""
+    lines = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+    rows = [line for line in lines if "\ufffd" not in line and parse_folded(line)]
+    if not rows:
+        raise ValueError(f"Profiler returned no valid folded stacks ({len(lines)} rows).")
+    return rows, len(lines) - len(rows)
 
 
 class Profiler:
     def __init__(self, pid):
         self.pid = pid
         self.target = None
+        self.rejected = 0
 
     async def __call__(self, seconds):
         if self.target is None:
@@ -47,7 +57,8 @@ class Profiler:
             if child.returncode or not path.is_file() or not path.stat().st_size:
                 raise RuntimeError(output.decode(errors="replace").strip()[-1200:]
                                    or "Profiler returned no samples.")
-            return read_folded(path)
+            rows, self.rejected = live_rows(path)
+            return rows
 
 
 def view(rows):
@@ -92,6 +103,7 @@ class LiveSession:
                 window = view(rows)
                 combined = [row for _, batch in self.windows for row in batch]
                 self.publish(dict(type="snapshot", seq=seq,
+                    rejected_rows=getattr(self.sample, "rejected", 0),
                     timestamp=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                     window_seconds=self.interval, total_samples=window["tree"]["value"],
                     window=window, rolling=dict(seconds=self.rolling, **view(combined))))

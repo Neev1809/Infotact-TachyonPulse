@@ -117,7 +117,8 @@ export default function Live({ request, failure }) {
       <button disabled={!target || !latest} onClick={() => setPaused(paused ? null : latest)}>
         {paused ? 'Resume' : 'Pause'}
       </button>
-      {view && <span>{paused && 'Paused · '}Updated {age} seconds ago · {view.tree.value.toLocaleString()} samples · #{snapshot.seq}</span>}
+      {view && <span>{paused && 'Paused · '}Updated {age} {age === 1 ? 'second' : 'seconds'} ago · {view.tree.value.toLocaleString()} samples · #{snapshot.seq}</span>}
+      {snapshot?.rejected_rows > 0 && <span role="alert">{snapshot.rejected_rows} invalid rows skipped in latest window</span>}
     </div>
     {view && <div className="layout">
       <section aria-label="Live chart">

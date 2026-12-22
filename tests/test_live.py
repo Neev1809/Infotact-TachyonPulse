@@ -14,6 +14,15 @@ from tachyonpulse.server.app import app
 ORIGIN = {"origin": "http://localhost:5173"}
 
 
+def test_live_window_validation(tmp_path):
+    path = tmp_path / "window.txt"
+    path.write_bytes(b"bad\nloop;work 7\nframe 0\nbad\xff 1\n")
+    assert live.live_rows(path) == (["loop;work 7"], 3)
+    path.write_text("bad")
+    with pytest.raises(ValueError, match="no valid folded"):
+        live.live_rows(path)
+
+
 class Fake:
     def __init__(self, pid):
         self.count = self.busy = self.peak = 0
@@ -90,6 +99,26 @@ def test_exit(client):
     app.state.sessions.factory = lambda pid: gone
     with connect(client) as ws:
         assert snapshot(ws)["type"] == "ended"
+
+
+def test_admin_warning(client, monkeypatch):
+    monkeypatch.setattr(live, "is_admin", lambda: False)
+    app.state.sessions.factory = live.Profiler
+    with connect(client, os.getppid()) as ws:
+        result = snapshot(ws)
+        assert result["type"] == "error" and "Administrator" in result["message"]
+
+
+def test_attach_failure_and_origin_opt_in(client):
+    async def broken(seconds):
+        raise RuntimeError("Profiler could not read target.")
+    app.state.sessions.factory = lambda pid: broken
+    app.state.allow_missing_origin = True
+    with client.websocket_connect("/ws/live?pid=123") as ws:
+        assert snapshot(ws) == {"type": "error", "message": "Profiler could not read target."}
+    with pytest.raises(WebSocketDisconnect), client.websocket_connect(
+            "/ws/live?pid=123", headers={"origin": "null"}):
+        pytest.fail("Missing-origin opt-in must not allow an explicit null origin.")
 
 
 def test_caps(client):
