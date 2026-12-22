@@ -1,0 +1,133 @@
+"""One non-overlapping capture loop per watched process."""
+import asyncio
+import tempfile
+from collections import deque
+from datetime import datetime, timezone
+from pathlib import Path
+
+import psutil
+
+from tachyonpulse.blocker.detector import find_blockers
+from tachyonpulse.flamegraph import folded_to_tree, read_folded
+from tachyonpulse.sampler.attach import build_attach_command, is_admin
+
+
+class Profiler:
+    def __init__(self, pid):
+        self.pid = pid
+        self.target = None
+
+    async def __call__(self, seconds):
+        if self.target is None:
+            self.target = psutil.Process(self.pid)
+        if not self.target.is_running():
+            raise ProcessLookupError
+        if not is_admin():
+            raise RuntimeError("Start python -m tachyonpulse serve as Administrator.")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "window.txt"
+            cmd = build_attach_command(self.pid, seconds, path, ["--collapsed"])
+            # Cancellation during process creation still needs a handle to reap.
+            launch = asyncio.create_task(asyncio.create_subprocess_exec(
+                *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT))
+            try:
+                child = await asyncio.shield(launch)
+                output, _ = await asyncio.wait_for(child.communicate(), seconds + 15)
+            finally:
+                child = await launch
+                if child.returncode is None:
+                    try:
+                        child.kill()
+                    except ProcessLookupError:
+                        pass
+                    await child.communicate()
+            if not self.target.is_running():
+                raise ProcessLookupError
+            if child.returncode or not path.is_file() or not path.stat().st_size:
+                raise RuntimeError(output.decode(errors="replace").strip()[-1200:]
+                                   or "Profiler returned no samples.")
+            return read_folded(path)
+
+
+def view(rows):
+    return dict(tree=folded_to_tree(rows), blockers=find_blockers(rows))
+
+
+class LiveSession:
+    def __init__(self, pid, sampler, interval=2, rolling=30):
+        self.pid = pid
+        self.sample = sampler
+        self.interval = interval
+        self.rolling = rolling
+        self.clients = set()
+        self.task = None
+        self.windows = deque(maxlen=(rolling + interval - 1) // interval)
+
+    def subscribe(self):
+        queue = asyncio.Queue(maxsize=1)
+        self.clients.add(queue)
+        if self.task is None:
+            self.task = asyncio.create_task(self.run())
+        return queue
+
+    def publish(self, message):
+        for queue in self.clients:
+            if queue.full():
+                queue.get_nowait()
+            queue.put_nowait(message)
+
+    async def run(self):
+        loop = asyncio.get_running_loop()
+        seq = 0
+        try:
+            while True:
+                start = loop.time()
+                rows = await self.sample(self.interval)
+                now = loop.time()
+                self.windows.append((now, rows))
+                while self.windows[0][0] <= now - self.rolling:
+                    self.windows.popleft()
+                seq += 1
+                window = view(rows)
+                combined = [row for _, batch in self.windows for row in batch]
+                self.publish(dict(type="snapshot", seq=seq,
+                    timestamp=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                    window_seconds=self.interval, total_samples=window["tree"]["value"],
+                    window=window, rolling=dict(seconds=self.rolling, **view(combined))))
+                await asyncio.sleep(max(0, self.interval - (loop.time() - start)))
+        except (psutil.NoSuchProcess, ProcessLookupError):
+            self.publish(dict(type="ended", message=f"PID {self.pid} exited or was not found."))
+        except Exception as exc:
+            self.publish(dict(type="error", message=str(exc) or type(exc).__name__))
+
+
+class Sessions:
+    """Serialize final teardown with new subscriptions, including rapid reconnects."""
+    def __init__(self, factory=Profiler, interval=2, rolling=30, limit=3, clients=6):
+        self.factory, self.interval, self.rolling = factory, interval, rolling
+        self.limit, self.clients = limit, clients
+        self.active = {}
+        self.lock = asyncio.Lock()
+
+    async def join(self, pid):
+        async with self.lock:
+            session = self.active.get(pid)
+            if session is None:
+                if len(self.active) >= self.limit:
+                    raise ValueError("Live session limit reached.")
+                session = LiveSession(pid, self.factory(pid), self.interval, self.rolling)
+                self.active[pid] = session
+            elif session.task.done():
+                raise ValueError("Session ended. Retry after disconnect.")
+            if len(session.clients) >= self.clients:
+                raise ValueError("Too many viewers for this PID.")
+            return session.subscribe()
+
+    async def leave(self, pid, queue):
+        async with self.lock:
+            session = self.active[pid]
+            session.clients.remove(queue)
+            if not session.clients:
+                session.task.cancel()
+                await asyncio.gather(session.task, return_exceptions=True)
+                del self.active[pid]
