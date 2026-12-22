@@ -1,21 +1,28 @@
-"""Read-only localhost API for folded profiles in the project's evidence folder."""
+"""Local evidence API and live profile subscriptions."""
 
+import asyncio
 import os
+import re
 from dataclasses import asdict
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
+from anyio import CancelScope
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
 from tachyonpulse.diff.engine import diff_profiles
 from tachyonpulse.blocker.detector import find_blockers
 from tachyonpulse.flamegraph import folded_to_tree, read_folded
+from tachyonpulse.server.live import Sessions
 
 EVIDENCE = Path(__file__).resolve().parents[2] / "evidence"
 app = FastAPI(title="TachyonPulse profiles")
+app.state.sessions = Sessions()
+app.state.origins = os.getenv("TACHYON_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+app.state.allow_missing_origin = os.getenv("TACHYON_ALLOW_MISSING_ORIGIN") == "1"
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=app.state.origins,
     allow_methods=["GET"],
 )
 
@@ -63,3 +70,54 @@ def blockers(file: str):
 def compare(before: str, after: str, min_samples: int = Query(30, ge=1, le=10_000_000),
             threshold: float = Query(2, ge=0, le=100)):
     return asdict(diff_profiles(profile(before), profile(after), min_samples, threshold))
+
+
+async def stream(socket, queue):
+    await socket.send_json({"type": "status", "message": "sampling"})
+    while True:
+        message = await queue.get()
+        await asyncio.wait_for(socket.send_json(message), 10)
+        if message["type"] in ("ended", "error"):
+            await socket.close()
+            return
+
+
+@app.websocket("/ws/live")
+async def live(socket: WebSocket):
+    origins = socket.headers.getlist("origin")
+    allowed = len(origins) == 1 and origins[0] and origins[0] in app.state.origins
+    if not allowed and (origins or not app.state.allow_missing_origin):
+        await socket.close(1008, "Untrusted or missing Origin.")
+        return
+    await socket.accept()
+    raw = socket.query_params.get("pid", "")
+    if (len(socket.query_params.multi_items()) != 1 or not re.fullmatch("[1-9][0-9]{0,9}", raw)
+            or int(raw) > 0xFFFFFFFF or int(raw) == os.getpid()):
+        await socket.close(1008, "Use a positive PID other than the backend PID.")
+        return
+    pid = int(raw)
+    sessions = app.state.sessions
+    try:
+        queue = await sessions.join(pid)
+    except ValueError as exc:
+        await socket.close(1008, str(exc))
+        return
+    tasks = []
+    try:
+        await socket.send_json({"type": "status", "message": "connected",
+                                "interval": sessions.interval, "rolling": sessions.rolling})
+        # This socket is outbound only. Watch for disconnect even during attach.
+        tasks = [asyncio.create_task(stream(socket, queue)), asyncio.create_task(socket.receive())]
+        done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+        for task in done:
+            event = task.result()
+            if event and event["type"] == "websocket.receive":
+                await socket.close(1008, "Read-only stream.")
+    except (WebSocketDisconnect, OSError, TimeoutError):
+        pass
+    finally:
+        with CancelScope(shield=True):
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+            await sessions.leave(pid, queue)

@@ -24,7 +24,9 @@ def build_parser() -> argparse.ArgumentParser:
     """Build the public TachyonPulse command-line parser."""
     parser = argparse.ArgumentParser(prog="tachyonpulse", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("serve", help="Serve local evidence on http://127.0.0.1:8100")
+    serve = commands.add_parser("serve", help="Serve profiles on http://127.0.0.1:8100")
+    serve.add_argument("--interval", type=int, choices=range(1, 11), default=2)
+    serve.add_argument("--rolling-seconds", type=int, default=30, help="History in seconds (up to 120)")
     diff = commands.add_parser("diff", help="Compare folded profiles by leaf share")
     diff.add_argument("--out", type=Path, help="Offline HTML comparison")
     diff.add_argument("before", type=Path)
@@ -96,7 +98,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "serve":
             import uvicorn
 
-            uvicorn.run("tachyonpulse.server.app:app", host="127.0.0.1", port=8100)
+            from tachyonpulse.server.app import app
+            from tachyonpulse.sampler.attach import is_admin
+            if not args.interval <= args.rolling_seconds <= 120:
+                parser.error("--rolling-seconds must be between --interval and 120")
+            if not is_admin():
+                print("Warning: live capture requires Administrator rights. Saved profiles still work.", flush=True)
+            app.state.sessions.interval = args.interval
+            app.state.sessions.rolling = args.rolling_seconds
+            uvicorn.run(app, host="127.0.0.1", port=8100, ws_max_size=1024)
             return 0
         if args.command == "blockers":
             if not 0 <= args.threshold_pct <= 100:
