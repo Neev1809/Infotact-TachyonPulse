@@ -6,6 +6,7 @@ import re
 from dataclasses import asdict
 from pathlib import Path
 
+import psutil
 from anyio import CancelScope
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -70,6 +71,28 @@ def blockers(file: str):
 def compare(before: str, after: str, min_samples: int = Query(30, ge=1, le=10_000_000),
             threshold: float = Query(2, ge=0, le=100)):
     return asdict(diff_profiles(profile(before), profile(after), min_samples, threshold))
+
+
+@app.get("/api/processes")
+def processes():
+    result = []
+    for proc in psutil.process_iter():
+        try:
+            name = proc.name()
+            if proc.pid == os.getpid() or not name.lower().startswith("python"):
+                continue
+            # Expose only the entry point. Arguments may contain credentials.
+            args = proc.cmdline()[1:]
+            entry = ""
+            if args and args[0] == "-m" and len(args) > 1:
+                entry = "-m " + args[1]
+            elif args and args[0].endswith((".py", ".pyw")):
+                entry = Path(args[0]).name
+            result.append(dict(pid=proc.pid, command=f"{name} {entry}".strip()[:80],
+                               start_time=proc.create_time()))
+        except (psutil.Error, OSError):
+            continue
+    return result
 
 
 async def stream(socket, queue):
