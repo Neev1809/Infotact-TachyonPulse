@@ -1,5 +1,6 @@
 """One non-overlapping capture loop per watched process."""
 import asyncio
+import math
 import tempfile
 from collections import deque
 from datetime import datetime, timezone
@@ -61,7 +62,7 @@ class LiveSession:
         self.rolling = rolling
         self.clients = set()
         self.task = None
-        self.windows = deque(maxlen=(rolling + interval - 1) // interval)
+        self.windows = deque(maxlen=math.ceil(rolling / interval))
 
     def subscribe(self):
         queue = asyncio.Queue(maxsize=1)
