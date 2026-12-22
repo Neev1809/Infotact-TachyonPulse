@@ -1,0 +1,207 @@
+{
+  "pid": 20716,
+  "interval": 2,
+  "rolling": 30,
+  "rows": [
+    {
+      "seq": 1,
+      "timestamp": "2026-12-22T09:24:02.161080Z",
+      "samples": 1823,
+      "block": true
+    },
+    {
+      "seq": 2,
+      "timestamp": "2026-12-22T09:24:04.401746Z",
+      "samples": 1841,
+      "block": true
+    },
+    {
+      "seq": 3,
+      "timestamp": "2026-12-22T09:24:06.683976Z",
+      "samples": 1772,
+      "block": true
+    },
+    {
+      "seq": 4,
+      "timestamp": "2026-12-22T09:24:08.918014Z",
+      "samples": 1774,
+      "block": true
+    },
+    {
+      "seq": 5,
+      "timestamp": "2026-12-22T09:24:11.136092Z",
+      "samples": 1813,
+      "block": true
+    },
+    {
+      "seq": 6,
+      "timestamp": "2026-12-22T09:24:13.398092Z",
+      "samples": 1820,
+      "block": true
+    },
+    {
+      "seq": 7,
+      "timestamp": "2026-12-22T09:24:15.668641Z",
+      "samples": 1780,
+      "block": true
+    },
+    {
+      "seq": 8,
+      "timestamp": "2026-12-22T09:24:17.927809Z",
+      "samples": 1802,
+      "block": true
+    },
+    {
+      "seq": 9,
+      "timestamp": "2026-12-22T09:24:20.189989Z",
+      "samples": 1823,
+      "block": true
+    },
+    {
+      "seq": 10,
+      "timestamp": "2026-12-22T09:24:22.430073Z",
+      "samples": 1827,
+      "block": true
+    },
+    {
+      "seq": 11,
+      "timestamp": "2026-12-22T09:24:24.663460Z",
+      "samples": 1854,
+      "block": true
+    },
+    {
+      "seq": 12,
+      "timestamp": "2026-12-22T09:24:26.925800Z",
+      "samples": 1916,
+      "block": true
+    },
+    {
+      "seq": 13,
+      "timestamp": "2026-12-22T09:24:29.205818Z",
+      "samples": 1870,
+      "block": true
+    },
+    {
+      "seq": 14,
+      "timestamp": "2026-12-22T09:24:31.438144Z",
+      "samples": 1810,
+      "block": true
+    },
+    {
+      "seq": 15,
+      "timestamp": "2026-12-22T09:24:33.696708Z",
+      "samples": 1728,
+      "block": true
+    },
+    {
+      "seq": 16,
+      "timestamp": "2026-12-22T09:24:35.927053Z",
+      "samples": 1739,
+      "block": true
+    },
+    {
+      "seq": 17,
+      "timestamp": "2026-12-22T09:24:38.172561Z",
+      "samples": 1843,
+      "block": true
+    },
+    {
+      "seq": 18,
+      "timestamp": "2026-12-22T09:24:40.415187Z",
+      "samples": 1786,
+      "block": true
+    },
+    {
+      "seq": 19,
+      "timestamp": "2026-12-22T09:24:42.660742Z",
+      "samples": 1887,
+      "block": true
+    },
+    {
+      "seq": 20,
+      "timestamp": "2026-12-22T09:24:44.936309Z",
+      "samples": 1776,
+      "block": true
+    },
+    {
+      "seq": 21,
+      "timestamp": "2026-12-22T09:24:47.169895Z",
+      "samples": 1682,
+      "block": true
+    },
+    {
+      "seq": 22,
+      "timestamp": "2026-12-22T09:24:49.413914Z",
+      "samples": 1772,
+      "block": true
+    },
+    {
+      "seq": 23,
+      "timestamp": "2026-12-22T09:24:51.724447Z",
+      "samples": 1800,
+      "block": true
+    },
+    {
+      "seq": 24,
+      "timestamp": "2026-12-22T09:24:53.961309Z",
+      "samples": 1742,
+      "block": true
+    },
+    {
+      "seq": 25,
+      "timestamp": "2026-12-22T09:24:56.196766Z",
+      "samples": 1830,
+      "block": true
+    },
+    {
+      "seq": 26,
+      "timestamp": "2026-12-22T09:24:58.473354Z",
+      "samples": 1762,
+      "block": true
+    },
+    {
+      "seq": 27,
+      "timestamp": "2026-12-22T09:25:00.716214Z",
+      "samples": 1860,
+      "block": true
+    },
+    {
+      "seq": 28,
+      "timestamp": "2026-12-22T09:25:02.948776Z",
+      "samples": 1786,
+      "block": true
+    }
+  ],
+  "gaps": [
+    2.240666,
+    2.28223,
+    2.234038,
+    2.218078,
+    2.262,
+    2.270549,
+    2.259168,
+    2.26218,
+    2.240084,
+    2.233387,
+    2.26234,
+    2.280018,
+    2.232326,
+    2.258564,
+    2.230345,
+    2.245508,
+    2.242626,
+    2.245555,
+    2.275567,
+    2.233586,
+    2.244019,
+    2.310533,
+    2.236862,
+    2.235457,
+    2.276588,
+    2.24286,
+    2.232562
+  ],
+  "mean": 2.251396148148148,
+  "minimum": 2.218078,
+  "maximum": 2.310533
+}

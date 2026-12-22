@@ -1,0 +1,141 @@
+{
+  "pid": 20716,
+  "interval": 2,
+  "rolling": 30,
+  "warmup": 10,
+  "seconds": 30,
+  "concurrency": 10,
+  "routes": [
+    "/ok",
+    "/health"
+  ],
+  "pairs": [
+    {
+      "baseline": {
+        "rps": 712.1386905967133,
+        "requests": 21368,
+        "elapsed": 30.005391199985752,
+        "client_cpu_pct": 97.5
+      },
+      "live": {
+        "rps": 704.4262343681283,
+        "requests": 21139,
+        "elapsed": 30.008819900016533,
+        "client_cpu_pct": 98.1,
+        "stream": {
+          "rows": [
+            {
+              "seq": 1,
+              "timestamp": "2026-12-22T09:29:41.021211Z",
+              "samples": 1995,
+              "block": false
+            },
+            {
+              "seq": 2,
+              "timestamp": "2026-12-22T09:29:43.202323Z",
+              "samples": 1726,
+              "block": false
+            },
+            {
+              "seq": 3,
+              "timestamp": "2026-12-22T09:29:45.389206Z",
+              "samples": 1684,
+              "block": false
+            },
+            {
+              "seq": 4,
+              "timestamp": "2026-12-22T09:29:47.584096Z",
+              "samples": 1717,
+              "block": false
+            },
+            {
+              "seq": 5,
+              "timestamp": "2026-12-22T09:29:49.772834Z",
+              "samples": 1750,
+              "block": false
+            },
+            {
+              "seq": 6,
+              "timestamp": "2026-12-22T09:29:51.947693Z",
+              "samples": 1729,
+              "block": false
+            },
+            {
+              "seq": 7,
+              "timestamp": "2026-12-22T09:29:54.133908Z",
+              "samples": 1716,
+              "block": false
+            },
+            {
+              "seq": 8,
+              "timestamp": "2026-12-22T09:29:56.314229Z",
+              "samples": 1736,
+              "block": false
+            },
+            {
+              "seq": 9,
+              "timestamp": "2026-12-22T09:29:58.488433Z",
+              "samples": 1744,
+              "block": false
+            },
+            {
+              "seq": 10,
+              "timestamp": "2026-12-22T09:30:00.673918Z",
+              "samples": 1729,
+              "block": false
+            },
+            {
+              "seq": 11,
+              "timestamp": "2026-12-22T09:30:02.863655Z",
+              "samples": 1712,
+              "block": false
+            },
+            {
+              "seq": 12,
+              "timestamp": "2026-12-22T09:30:05.055398Z",
+              "samples": 1749,
+              "block": false
+            },
+            {
+              "seq": 13,
+              "timestamp": "2026-12-22T09:30:07.244560Z",
+              "samples": 1730,
+              "block": false
+            },
+            {
+              "seq": 14,
+              "timestamp": "2026-12-22T09:30:09.435934Z",
+              "samples": 1711,
+              "block": false
+            },
+            {
+              "seq": 15,
+              "timestamp": "2026-12-22T09:30:11.627285Z",
+              "samples": 1810,
+              "block": false
+            }
+          ],
+          "gaps": [
+            2.181112,
+            2.186883,
+            2.19489,
+            2.188738,
+            2.174859,
+            2.186215,
+            2.180321,
+            2.174204,
+            2.185485,
+            2.189737,
+            2.191743,
+            2.189162,
+            2.191374,
+            2.191351
+          ],
+          "mean": 2.1861481428571428,
+          "minimum": 2.174204,
+          "maximum": 2.19489
+        }
+      }
+    }
+  ]
+}

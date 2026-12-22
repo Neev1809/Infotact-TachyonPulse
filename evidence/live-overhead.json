@@ -1,0 +1,451 @@
+{
+  "pid": 20716,
+  "interval": 2,
+  "rolling": 30,
+  "warmup": 10,
+  "seconds": 30,
+  "concurrency": 10,
+  "routes": [
+    "/ok",
+    "/health"
+  ],
+  "pairs": [
+    {
+      "baseline": {
+        "rps": 727.062759563265,
+        "requests": 21817,
+        "elapsed": 30.00703819998307,
+        "client_cpu_pct": 98.8
+      },
+      "live": {
+        "rps": 714.1034977596053,
+        "requests": 21429,
+        "elapsed": 30.008255200023996,
+        "client_cpu_pct": 98.0,
+        "stream": {
+          "rows": [
+            {
+              "seq": 1,
+              "timestamp": "2026-12-22T09:32:10.406580Z",
+              "samples": 1994,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 2,
+              "timestamp": "2026-12-22T09:32:12.574469Z",
+              "samples": 1721,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 3,
+              "timestamp": "2026-12-22T09:32:14.741683Z",
+              "samples": 1725,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 4,
+              "timestamp": "2026-12-22T09:32:16.905802Z",
+              "samples": 1704,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 5,
+              "timestamp": "2026-12-22T09:32:19.076715Z",
+              "samples": 1711,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 6,
+              "timestamp": "2026-12-22T09:32:21.253487Z",
+              "samples": 1725,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 7,
+              "timestamp": "2026-12-22T09:32:23.426718Z",
+              "samples": 1725,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 8,
+              "timestamp": "2026-12-22T09:32:25.592288Z",
+              "samples": 1733,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 9,
+              "timestamp": "2026-12-22T09:32:27.761183Z",
+              "samples": 1690,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 10,
+              "timestamp": "2026-12-22T09:32:29.927715Z",
+              "samples": 1704,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 11,
+              "timestamp": "2026-12-22T09:32:32.105808Z",
+              "samples": 1748,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 12,
+              "timestamp": "2026-12-22T09:32:34.283726Z",
+              "samples": 1759,
+              "rejected_rows": 1,
+              "block": false
+            },
+            {
+              "seq": 13,
+              "timestamp": "2026-12-22T09:32:36.461278Z",
+              "samples": 1684,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 14,
+              "timestamp": "2026-12-22T09:32:38.633072Z",
+              "samples": 1752,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 15,
+              "timestamp": "2026-12-22T09:32:40.816682Z",
+              "samples": 1794,
+              "rejected_rows": 0,
+              "block": false
+            }
+          ],
+          "gaps": [
+            2.167889,
+            2.167214,
+            2.164119,
+            2.170913,
+            2.176772,
+            2.173231,
+            2.16557,
+            2.168895,
+            2.166532,
+            2.178093,
+            2.177918,
+            2.177552,
+            2.171794,
+            2.18361
+          ],
+          "mean": 2.172150142857143,
+          "minimum": 2.164119,
+          "maximum": 2.18361
+        }
+      }
+    },
+    {
+      "live": {
+        "rps": 701.5711661940693,
+        "requests": 21054,
+        "elapsed": 30.009785200003535,
+        "client_cpu_pct": 97.1,
+        "stream": {
+          "rows": [
+            {
+              "seq": 1,
+              "timestamp": "2026-12-22T09:32:44.006087Z",
+              "samples": 1992,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 2,
+              "timestamp": "2026-12-22T09:32:46.178874Z",
+              "samples": 1704,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 3,
+              "timestamp": "2026-12-22T09:32:48.347934Z",
+              "samples": 1736,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 4,
+              "timestamp": "2026-12-22T09:32:50.530425Z",
+              "samples": 1720,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 5,
+              "timestamp": "2026-12-22T09:32:52.702948Z",
+              "samples": 1743,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 6,
+              "timestamp": "2026-12-22T09:32:54.880787Z",
+              "samples": 1750,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 7,
+              "timestamp": "2026-12-22T09:32:57.056303Z",
+              "samples": 1735,
+              "rejected_rows": 1,
+              "block": false
+            },
+            {
+              "seq": 8,
+              "timestamp": "2026-12-22T09:32:59.235854Z",
+              "samples": 1718,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 9,
+              "timestamp": "2026-12-22T09:33:01.420540Z",
+              "samples": 1730,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 10,
+              "timestamp": "2026-12-22T09:33:03.592275Z",
+              "samples": 1721,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 11,
+              "timestamp": "2026-12-22T09:33:05.773678Z",
+              "samples": 1779,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 12,
+              "timestamp": "2026-12-22T09:33:07.952728Z",
+              "samples": 1743,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 13,
+              "timestamp": "2026-12-22T09:33:10.137904Z",
+              "samples": 1736,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 14,
+              "timestamp": "2026-12-22T09:33:12.323079Z",
+              "samples": 1688,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 15,
+              "timestamp": "2026-12-22T09:33:14.506660Z",
+              "samples": 1782,
+              "rejected_rows": 1,
+              "block": false
+            }
+          ],
+          "gaps": [
+            2.172787,
+            2.16906,
+            2.182491,
+            2.172523,
+            2.177839,
+            2.175516,
+            2.179551,
+            2.184686,
+            2.171735,
+            2.181403,
+            2.17905,
+            2.185176,
+            2.185175,
+            2.183581
+          ],
+          "mean": 2.1786123571428573,
+          "minimum": 2.16906,
+          "maximum": 2.185176
+        }
+      },
+      "baseline": {
+        "rps": 728.7802592515262,
+        "requests": 21869,
+        "elapsed": 30.007673400017666,
+        "client_cpu_pct": 97.6
+      }
+    },
+    {
+      "baseline": {
+        "rps": 719.6109572474876,
+        "requests": 21593,
+        "elapsed": 30.006491400010418,
+        "client_cpu_pct": 97.9
+      },
+      "live": {
+        "rps": 699.6763352925744,
+        "requests": 20995,
+        "elapsed": 30.006731600005878,
+        "client_cpu_pct": 97.7,
+        "stream": {
+          "rows": [
+            {
+              "seq": 1,
+              "timestamp": "2026-12-22T09:34:17.719001Z",
+              "samples": 1991,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 2,
+              "timestamp": "2026-12-22T09:34:19.883224Z",
+              "samples": 1751,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 3,
+              "timestamp": "2026-12-22T09:34:22.045276Z",
+              "samples": 1745,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 4,
+              "timestamp": "2026-12-22T09:34:24.219505Z",
+              "samples": 1750,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 5,
+              "timestamp": "2026-12-22T09:34:26.406008Z",
+              "samples": 1704,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 6,
+              "timestamp": "2026-12-22T09:34:28.568752Z",
+              "samples": 1735,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 7,
+              "timestamp": "2026-12-22T09:34:30.742857Z",
+              "samples": 1731,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 8,
+              "timestamp": "2026-12-22T09:34:32.914978Z",
+              "samples": 1726,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 9,
+              "timestamp": "2026-12-22T09:34:35.092548Z",
+              "samples": 1728,
+              "rejected_rows": 1,
+              "block": false
+            },
+            {
+              "seq": 10,
+              "timestamp": "2026-12-22T09:34:37.264891Z",
+              "samples": 1747,
+              "rejected_rows": 1,
+              "block": false
+            },
+            {
+              "seq": 11,
+              "timestamp": "2026-12-22T09:34:39.443012Z",
+              "samples": 1748,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 12,
+              "timestamp": "2026-12-22T09:34:41.620064Z",
+              "samples": 1724,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 13,
+              "timestamp": "2026-12-22T09:34:43.797527Z",
+              "samples": 1744,
+              "rejected_rows": 1,
+              "block": false
+            },
+            {
+              "seq": 14,
+              "timestamp": "2026-12-22T09:34:45.972497Z",
+              "samples": 1744,
+              "rejected_rows": 0,
+              "block": false
+            },
+            {
+              "seq": 15,
+              "timestamp": "2026-12-22T09:34:48.148886Z",
+              "samples": 1804,
+              "rejected_rows": 0,
+              "block": false
+            }
+          ],
+          "gaps": [
+            2.164223,
+            2.162052,
+            2.174229,
+            2.186503,
+            2.162744,
+            2.174105,
+            2.172121,
+            2.17757,
+            2.172343,
+            2.178121,
+            2.177052,
+            2.177463,
+            2.17497,
+            2.176389
+          ],
+          "mean": 2.173563214285714,
+          "minimum": 2.162052,
+          "maximum": 2.186503
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "mean_rps": 725.1513253540929,
+      "stdev_rps": 4.874342044041596
+    },
+    "live": {
+      "mean_rps": 705.1169997487497,
+      "stdev_rps": 7.8399908106227185
+    },
+    "difference_pct": 2.762778595979324
+  }
+}
