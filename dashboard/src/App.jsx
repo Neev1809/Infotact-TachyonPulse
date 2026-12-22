@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import FlameGraph from './components/FlameGraph'
 
 import Compare from './components/Compare'
+import Live from './components/Live'
 
 async function request(path, signal) {
   const response = await fetch('http://localhost:8100/api/' + path, { signal })
@@ -14,7 +15,7 @@ function failure(error) {
 }
 
 export default function App() {
-  const [compare, setCompare] = useState(false)
+  const [mode, setMode] = useState('Single profile')
   const [files, setFiles] = useState([])
   const [file, setFile] = useState('')
   const [tree, setTree] = useState(null)
@@ -36,7 +37,7 @@ export default function App() {
   }, [refresh])
 
   useEffect(() => {
-    if (!file || compare) return
+    if (!file || mode !== 'Single profile') return
     const controller = new AbortController()
     const query = '?file=' + encodeURIComponent(file)
     Promise.all(['flamegraph', 'blockers'].map(route =>
@@ -46,7 +47,7 @@ export default function App() {
       setHits(records)
     }).catch(e => { if (!controller.signal.aborted) setError(failure(e)) })
     return () => controller.abort()
-  }, [file, compare])
+  }, [file, mode])
 
   function choose(name) {
     setTree(null)
@@ -65,12 +66,13 @@ export default function App() {
     </div></header>
     <main>
       <nav aria-label="Mode">
-        {['Single profile', 'Compare'].map((name, i) =>
-          <button key={name} aria-pressed={compare === Boolean(i)}
-            onClick={() => { setCompare(Boolean(i)); if (files.length) choose(file) }}>{name}</button>)}
-        <button onClick={() => { choose(''); setFiles([]); setRefresh(n => n + 1) }}>Refresh</button>
+        {['Single profile', 'Compare', 'Live'].map(name =>
+          <button key={name} aria-pressed={mode === name}
+            onClick={() => { if (name !== mode) { setMode(name); if (files.length) choose(file) } }}>{name}</button>)}
+        {mode !== 'Live' && <button onClick={() => { choose(''); setFiles([]); setRefresh(n => n + 1) }}>Refresh</button>}
       </nav>
-      {compare ? (error ? <section role="alert">{error}</section> :
+      {mode === 'Live' ? <Live request={request} failure={failure} /> :
+        mode === 'Compare' ? (error ? <section role="alert">{error}</section> :
         !files.length ? <section role="status">Loading profiles…</section> :
         <Compare files={files} request={request} failure={failure} />) : <>
       <div className="intro">

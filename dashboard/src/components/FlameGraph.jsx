@@ -17,6 +17,22 @@ export default function FlameGraph({ tree, search, path }) {
   const [frame, setFrame] = useState(null)
   const [matches, setMatches] = useState(0)
   const query = useRef('')
+  const latest = useRef(null)
+  const zoom = useRef([])
+
+  useEffect(() => {
+    latest.current = tree
+    const graph = chart.current
+    if (!graph) return
+    graph.update(structuredClone(tree))
+    let node = select(container.current).datum()
+    for (const name of zoom.current) {
+      node = node.children?.find(child => child.data.name === name)
+      if (!node) break
+    }
+    if (node?.depth) graph.zoomTo(node)
+    if (query.current) graph.search(query.current)
+  }, [tree])
 
   useEffect(() => {
     query.current = path ?? search.trim().toLowerCase()
@@ -35,7 +51,7 @@ export default function FlameGraph({ tree, search, path }) {
       width = host.clientWidth
       chart.current?.destroy()
       const graph = flamegraph()
-        .width(width).cellHeight(20).transitionDuration(100)
+        .width(width).cellHeight(20).transitionDuration(0)
         .selfValue(false).sort(false)
         .setSearchMatch(matchesFrame)
         .setSearchHandler(found => setMatches(found.length))
@@ -50,10 +66,11 @@ export default function FlameGraph({ tree, search, path }) {
           if (name.startsWith('<task>')) return '#b6acf9'
           return ['#93c4df', '#a2dcd5', '#bbd6ee', '#8fd5c8'][node.depth % 4]
         })
-        .onHover(node => setFrame(node.data))
+        .onClick(node => { zoom.current = node.ancestors().reverse().slice(1).map(n => n.data.name) })
+        .onHover(node => setFrame(node.ancestors().reverse().slice(1).map(n => n.data.name)))
       chart.current = graph
       // The library stores zoom state on its input hierarchy.
-      select(host).datum(structuredClone(tree)).call(graph)
+      select(host).datum(structuredClone(latest.current)).call(graph)
       if (query.current) graph.search(query.current)
     })
     resize.observe(host)
@@ -63,7 +80,9 @@ export default function FlameGraph({ tree, search, path }) {
       chart.current = null
       host.replaceChildren()
     }
-  }, [tree])
+  }, [])
+
+  const focused = frame?.reduce((node, name) => node?.children.find(n => n.name === name), tree) ?? tree
 
   return <>
     <div className="toolbar">
@@ -71,10 +90,10 @@ export default function FlameGraph({ tree, search, path }) {
       <button onClick={() => { chart.current?.resetZoom(); setFrame(null) }}>Reset zoom</button>
     </div>
     <div className="detail">
-      <code>{frame?.name ?? tree.name}</code>
-      {'delta' in tree && <span>{(frame ?? tree).before} → </span>}
-      <span>{(frame ?? tree).value.toLocaleString('en-US')} samples</span>
-      <strong>{tree.value ? (100 * (frame ?? tree).value / tree.value).toFixed(1) : 0}%</strong>
+      <code>{focused.name}</code>
+      {'delta' in tree && <span>{focused.before} → </span>}
+      <span>{focused.value.toLocaleString('en-US')} samples</span>
+      <strong>{tree.value ? (100 * focused.value / tree.value).toFixed(1) : 0}%</strong>
     </div>
     <div ref={container} onMouseLeave={() => setFrame(null)} />
   </>

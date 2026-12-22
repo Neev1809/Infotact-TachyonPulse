@@ -41,7 +41,14 @@ code,.d3-flame-graph .d3-flame-graph-label { font: 600 13px Consolas,monospace; 
 }
 
 nav { display:flex; gap:6px; margin:20px 0 }
-nav button:last-child { margin-left:auto }
+nav button:last-child:not([aria-pressed]) { margin-left:auto }
+.live { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:16px }
+.live input { width:125px; margin:0 }
+.live select { max-width:min(100%,380px) }
+.live button[aria-pressed=true],.live .connect { background:#174568; color:white }
+.live output { font-size:14px; color:#146657; font-weight:600 }
+.live output[data-state=error] { color:#a22d23 }
+button:disabled { opacity:.55; cursor:default }
 nav button[aria-pressed=true] { background:#173854; color:white }
 .comparison { grid-template-columns:minmax(0,1fr) minmax(490px,46%) }
 .comparison h2 { margin:0 }
