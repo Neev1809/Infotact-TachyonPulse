@@ -1,0 +1,47 @@
+{
+  "timestamp": "2026-12-23T18:12:08.418200+00:00",
+  "pid": 17484,
+  "health_url": "http://127.0.0.1:8003/health",
+  "failure_type": "timeout",
+  "failure_count": 2,
+  "response_ms": [
+    18.61,
+    5.72,
+    5.51,
+    14.04,
+    12.23,
+    4.77,
+    11.22,
+    7.04,
+    2005.32,
+    2010.87
+  ],
+  "python_version": "3.15.3",
+  "commands": [
+    [
+      ".venv/Scripts/python.exe",
+      "-m",
+      "profiling.sampling",
+      "dump",
+      "--all-threads",
+      "17484"
+    ],
+    [
+      ".venv/Scripts/python.exe",
+      "-m",
+      "profiling.sampling",
+      "dump",
+      "--async-aware",
+      "--async-mode",
+      "all",
+      "17484"
+    ]
+  ],
+  "exit_codes": [
+    0,
+    0
+  ],
+  "dump_exit_code": 0,
+  "status": "saved",
+  "finished": "2026-12-23T18:12:09.769848+00:00"
+}

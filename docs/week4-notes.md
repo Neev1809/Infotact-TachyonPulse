@@ -23,3 +23,18 @@ The [healthy thread dump](../evidence/hang-normal.txt) ends at Windows IocpProac
 ```
 
 Both commands returned 0 during each freeze. The first task view included waiting tasks but did not show the sleep line. The all-thread view supplied that evidence. The snapshot is human-readable text with source lines, so the dashboard uses a searchable text viewer. There are no folded stack counts to plot.
+
+## Watchdog experiment
+
+The demo on port 8003 used PID 17484. Health checks ran every 2 seconds with a 2-second timeout, two consecutive failures and a minimum interval of 60 seconds between incident starts. The two 25-second freezes began 67 seconds apart. Times below are UTC on 23 December 2026, measured from the client just before calling /freeze.
+
+| Request start | Dump started after | Dump finished after | Recovery logged | Snapshots |
+| --- | ---: | ---: | --- | ---: |
+| 18:12:02.317 | 6.10 s | 7.45 s | 18:12:27.512 | 1 |
+| 18:13:09.689 | 4.38 s | 5.02 s | 18:13:34.808 | 1 |
+
+The watchdog re-armed after both incidents. GET /thread-stuck then returned `{"stuck":true}`. Health polls continued to succeed with no third incident. The manual all-thread dump showed simulator/hang_app.py line 42 in wait_forever at `gate.acquire()`. A health check alone cannot detect this lock wait.
+
+The [first incident text](../evidence/hung-sample.txt) and [metadata](../evidence/hung-sample.json) are reviewed copies. I replaced home-directory prefixes, shortened the interpreter path and normalized blank lines. Raw snapshots and logs stay in the Git-ignored snapshots directory. They can expose code, internal paths and URL parameters. Review and redact before sharing. The default retention is 20 incidents. A vanished PID gets metadata only. The dump timeout covers both subprocesses together.
+
+The Snapshots tab showed both incidents newest first and highlighted the literal time.sleep(25) match in the newer one.
