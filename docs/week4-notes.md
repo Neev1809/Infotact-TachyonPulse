@@ -38,3 +38,17 @@ The watchdog re-armed after both incidents. GET /thread-stuck then returned `{"s
 The [first incident text](../evidence/hung-sample.txt) and [metadata](../evidence/hung-sample.json) are reviewed copies. I replaced home-directory prefixes, shortened the interpreter path and normalized blank lines. Raw snapshots and logs stay in the Git-ignored snapshots directory. They can expose code, internal paths and URL parameters. Review and redact before sharing. The default retention is 20 incidents. A vanished PID gets metadata only. The dump timeout covers both subprocesses together.
 
 The Snapshots tab showed both incidents newest first and highlighted the literal time.sleep(25) match in the newer one.
+
+## Live alerts
+
+I ran `python simulator/load.py --duration 95 --concurrency 10 --routes /ok /block` against the original target (PID 13692). All 3,366 requests succeeded, including 1,698 to /block. The server used a 20% threshold and two consecutive qualifying windows. The first visible alert arrived in window 2 about 5.30 seconds after clicking Connect, including browser automation time. It named time.sleep with 94.97% of samples. Clicking the banner searched for target_app.py:block:40. The screenshot shows window 4.
+
+![Live alert and selected frame](../evidence/live-alert.png)
+
+The detector uses the same find_blockers candidates as Day 13. The event-loop attribution is heuristic and the sleep label comes from simulator source. Percentages are sample shares, never milliseconds. No other alerts appeared during this check. After traffic ended the banner disappeared and the history showed cleared by window 30. The rule requires three consecutive quiet windows. History retains the last qualifying percentage and times, plus up to 30 cleared entries per connection.
+
+Applying a new threshold reconnects this viewer and resets its history. I verified a 35% setting on a fresh window. Other viewers can use different thresholds while sharing the underlying sampler.
+
+## Week 4 progress
+
+The watchdog, alert controls and searchable snapshot browser are working. Remaining work includes search filtering, HTML report polish and final review preparation.
