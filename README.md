@@ -35,7 +35,7 @@ A senior SRE sees a sudden p99 latency spike in a live FastAPI + background-work
 - **Event-loop blocker detector**: ranks possible synchronous work by sample share. A candidate is a clue, not a measured stall duration.
 - **Differential flamegraphs**: compare two sets of samples (e.g. Commit A vs Commit B) to highlight functions that regressed in CPU time.
 - **Live dashboard**: latest and rolling flamegraphs with likely blockers over a local WebSocket.
-- **Process snapshots**: capture a stack on demand. Health-triggered snapshots are planned for Week 4.
+- **Process snapshots**: capture stacks on demand or automatically after repeated health failures.
 - **Exportable reports**: self-contained HTML performance reports.
 
 ## Architecture
@@ -140,6 +140,22 @@ Use the Python 3.15 environment with the current requirements installed. In Admi
 Set `--interval` to 1–10 seconds and `--rolling-seconds` between that interval and 120. Each attach takes additional time. Start Vite in a regular terminal as above. Open [Live](http://localhost:5173/), select **Live**, refresh the process list and choose the target PID or enter it manually. Click **Connect**. Compare the latest window with recent history. **Pause** freezes the display and **Resume** jumps to the latest sample. **Disconnect** releases your subscription.
 
 The backend listens on 127.0.0.1:8100. Only the two local Vite origins on port 5173 are allowed by default. Keep the backend private and stop it after testing. See the [live notes](docs/week3-live-notes.md) for limits and measurements.
+
+### Watch for hangs and inspect alerts
+
+Start `python simulator/hang_app.py` from the project root in the activated environment. In Administrator PowerShell with the same environment, use the PID it prints. The example below used PID 17484. Replace that number for a new run.
+
+```powershell
+python -m tachyonpulse watch --pid 17484 --health-url http://127.0.0.1:8003/health --interval 2 --timeout 2 --failures 2 --out snapshots
+```
+
+Use the [demo routes](simulator/hang_app_README.md) to reproduce an incident. Ctrl+C stops monitoring. By default health checks are local, dumps have a 15-second timeout and the watchdog retains 20 incidents with a 60-second minimum gap. Treat snapshots as private. Start the API in Administrator PowerShell for live alerts.
+
+```powershell
+python -m tachyonpulse serve --alert-threshold 20 --alert-consecutive 2
+```
+
+Open the dashboard as above. **Snapshots** lists incidents from the project snapshots directory. Select one to inspect metadata and search the stack text. **Live** shows an alert when the same blocker path reaches 20% of samples in two consecutive windows. Three quiet windows clear it. Select an alert to find its frame. Applying a new threshold reconnects that viewer. See [Week 4 measurements](docs/week4-notes.md).
 
 ### Compare two saved profiles
 

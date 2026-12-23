@@ -44,6 +44,18 @@ The short view makes a sudden change easy to spot. The rolling view adds stack c
 
 A page from another website can try to open a socket to a local server. The backend checks the browser's Origin against the dashboard addresses before starting a sampler. A program outside the browser can supply its own Origin, so this check cannot authenticate local programs. See the [OWASP WebSocket guidance](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html#origin-header-validation).
 
+## How can a frozen application still produce a snapshot?
+
+The profiler runs in its own process. It can read Python frames without asking the target event loop to handle a request. During the demo the health endpoint timed out while the external thread dump still showed the sleep line. Access permissions and a running target are still required.
+
+## How does a stuck thread differ from a hung event loop?
+
+An event loop runs many requests on one thread. Blocking that thread delays every request it serves, including health checks. A separate worker can wait forever while the event loop keeps answering health checks. An all-thread dump can reveal that worker.
+
+## Why wait for consecutive failures and a cooldown?
+
+One slow response can be temporary. Waiting for another failure reduces false alarms. After a dump, the monitor waits for recovery before re-arming. A minimum time gap limits how often repeated outages can create files.
+
 ## References
 
 - [Python 3.15 sampling profiler](https://docs.python.org/3.15/library/profiling.sampling.html) covers external reads, sampling versus tracing, blocking mode and version compatibility.
