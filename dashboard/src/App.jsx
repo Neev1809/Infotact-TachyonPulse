@@ -3,6 +3,7 @@ import FlameGraph from './components/FlameGraph'
 
 import Compare from './components/Compare'
 import Live from './components/Live'
+import Snapshots from './components/Snapshots'
 
 async function request(path, signal) {
   const response = await fetch('http://localhost:8100/api/' + path, { signal })
@@ -66,12 +67,13 @@ export default function App() {
     </div></header>
     <main>
       <nav aria-label="Mode">
-        {['Single profile', 'Compare', 'Live'].map(name =>
+        {['Single profile', 'Compare', 'Live', 'Snapshots'].map(name =>
           <button key={name} aria-pressed={mode === name}
             onClick={() => { if (name !== mode) { setMode(name); if (files.length) choose(file) } }}>{name}</button>)}
-        {mode !== 'Live' && <button onClick={() => { choose(''); setFiles([]); setRefresh(n => n + 1) }}>Refresh</button>}
+        {['Single profile', 'Compare'].includes(mode) && <button onClick={() => { choose(''); setFiles([]); setRefresh(n => n + 1) }}>Refresh</button>}
       </nav>
-      {mode === 'Live' ? <Live request={request} failure={failure} /> :
+      {mode === 'Snapshots' ? <Snapshots request={request} failure={failure} /> :
+        mode === 'Live' ? <Live request={request} failure={failure} /> :
         mode === 'Compare' ? (error ? <section role="alert">{error}</section> :
         !files.length ? <section role="status">Loading profiles…</section> :
         <Compare files={files} request={request} failure={failure} />) : <>
