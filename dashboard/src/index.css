@@ -48,6 +48,17 @@ nav button:last-child:not([aria-pressed]) { margin-left:auto }
 .live button[aria-pressed=true],.live .connect { background:#174568; color:white }
 .live output { font-size:14px; color:#146657; font-weight:600 }
 .live output[data-state=error] { color:#a22d23 }
+.alert-banner { display:flex; align-items:center; flex-wrap:wrap; gap:12px; background:#fff1de; border-color:#f4bb73; color:#83390a; padding:12px 18px; margin-bottom:14px }
+.live form input { width:84px }
+.history { max-height:185px; margin-bottom:22px }
+.history strong { color:#884226 }
+.snapshot-grid { display:grid; grid-template-columns:minmax(215px,26%) minmax(0,1fr); gap:16px }
+.snapshot-grid aside button { width:100%; text-align:left; display:grid; gap:6px; margin-bottom:8px }
+.snapshot-grid pre { white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.6 Consolas,monospace }
+.snapshot-grid section { min-width:0 }
+.snapshot-grid details { margin-bottom:16px }
+nav { flex-wrap:wrap }
+@media(max-width:740px){.snapshot-grid{grid-template-columns:1fr}}
 button:disabled { opacity:.55; cursor:default }
 nav button[aria-pressed=true] { background:#173854; color:white }
 .comparison { grid-template-columns:minmax(0,1fr) minmax(490px,46%) }

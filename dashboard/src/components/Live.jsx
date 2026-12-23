@@ -7,6 +7,8 @@ export default function Live({ request, failure }) {
   const [problem, setProblem] = useState('')
   const [pid, setPid] = useState('')
   const [target, setTarget] = useState('')
+  const [draft, setDraft] = useState('')
+  const [threshold, setThreshold] = useState('')
   const [status, setStatus] = useState('Disconnected')
   const [latest, setLatest] = useState(null)
   const [paused, setPaused] = useState(null)
@@ -42,7 +44,9 @@ export default function Live({ request, failure }) {
       setPaused(null)
     }
     function open() {
-      socket = new WebSocket('ws://127.0.0.1:8100/ws/live?pid=' + target)
+      const params = new URLSearchParams({pid: target})
+      if (threshold !== '') params.set('threshold', threshold)
+      socket = new WebSocket('ws://127.0.0.1:8100/ws/live?' + params)
       socket.onmessage = event => {
         if (disposed) return
         const data = JSON.parse(event.data)
@@ -72,7 +76,7 @@ export default function Live({ request, failure }) {
       clearTimeout(timer)
       socket.close()
     }
-  }, [target])
+  }, [target, threshold])
 
   function connect() {
     if (!/^[1-9][0-9]{0,9}$/.test(pid) || Number(pid) > 4294967295) {
@@ -87,12 +91,23 @@ export default function Live({ request, failure }) {
   }
 
   const snapshot = paused ?? latest
+  const alerts = snapshot?.alerts ?? []
+  const active = alerts.filter(row => row.state === 'active')
+  function highlight(row) {
+    setSearch(row.full_stack.at(-1))
+  }
   const view = rolling ? snapshot?.rolling : snapshot?.window
   const age = snapshot && Math.max(0, Math.floor((now - Date.parse(snapshot.timestamp)) / 1000))
   return <>
     <div className="intro"><h1>Live profile</h1>
       <p>Watch a local Python process. Live capture requires an Administrator backend.</p>
     </div>
+    {active.length > 0 && <section className="alert-banner" role="alert">
+      <strong>{active.length} active {active.length === 1 ? 'alert' : 'alerts'}</strong>
+      {active.map(row => <button key={row.id} onClick={() => highlight(row)}>
+        {row.function} · {row.percent.toFixed(2)}%
+      </button>)}
+    </section>}
     <section className="live">
       <select aria-label="Python process" disabled={!!target} value={pid}
         onChange={e => setPid(e.target.value)}>
@@ -114,6 +129,17 @@ export default function Live({ request, failure }) {
     <div className="live">
       <button aria-pressed={!rolling} onClick={() => setRolling(false)}>Last {settings.interval} s</button>
       <button aria-pressed={rolling} onClick={() => setRolling(true)}>Last {settings.rolling} s</button>
+      <form className="controls" onSubmit={e => {
+        e.preventDefault()
+        if (draft !== threshold) {
+          if (target) { setPaused(null); setLatest(null); setStatus('Reconnecting…') }
+          setThreshold(draft)
+        }
+      }}>
+        <label>Alert % <input type="number" step="any" min="0" max="100"
+          placeholder={String(settings.threshold ?? 20)} value={draft} onChange={e => setDraft(e.target.value)} /></label>
+        <button>{target ? 'Apply & reconnect' : 'Apply'}</button>
+      </form>
       <button disabled={!target || !latest} onClick={() => setPaused(paused ? null : latest)}>
         {paused ? 'Resume' : 'Pause'}
       </button>
@@ -127,6 +153,14 @@ export default function Live({ request, failure }) {
         <FlameGraph tree={view.tree} search={search} />
       </section>
       <section className="blockers">
+        <h2>Alert history</h2>
+        <p>Latest windows · {settings.threshold}% for {settings.consecutive} consecutive windows. Times in local time.</p>
+        {!alerts.length && <p>No alerts this session.</p>}
+        <div className="list history">{alerts.map(row =>
+          <button key={row.id} onClick={() => highlight(row)} title={row.full_stack.join(' → ')}>
+            <code>{row.function}</code><strong>{row.state} · {row.percent.toFixed(2)}%</strong>
+            <span>First {new Date(row.first_seen).toLocaleTimeString()} · Last {new Date(row.last_seen).toLocaleTimeString()}</span>
+          </button>)}</div>
         <h2>Likely blockers</h2>
         <p>Select a candidate to search its sampled frame.</p>
         {!view.blockers.length && <p>No matching call paths.</p>}
