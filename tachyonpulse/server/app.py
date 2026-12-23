@@ -114,21 +114,27 @@ async def live(socket: WebSocket):
         return
     await socket.accept()
     raw = socket.query_params.get("pid", "")
-    if (len(socket.query_params.multi_items()) != 1 or not re.fullmatch("[1-9][0-9]{0,9}", raw)
+    params = socket.query_params
+    if (len(params.multi_items()) != len(params) or set(params) - {"pid", "threshold"}
+            or not re.fullmatch("[1-9][0-9]{0,9}", raw)
             or int(raw) > 0xFFFFFFFF or int(raw) == os.getpid()):
         await socket.close(1008, "Use a positive PID other than the backend PID.")
         return
     pid = int(raw)
     sessions = app.state.sessions
     try:
-        queue = await sessions.join(pid)
+        value = params.get("threshold", str(sessions.threshold))
+        if len(value) > 20 or not 0 <= float(value) <= 100:
+            raise ValueError("Threshold must be between 0 and 100.")
+        queue = await sessions.join(pid, float(value))
     except ValueError as exc:
         await socket.close(1008, str(exc))
         return
     tasks = []
     try:
         await socket.send_json({"type": "status", "message": "connected",
-                                "interval": sessions.interval, "rolling": sessions.rolling})
+                                "interval": sessions.interval, "rolling": sessions.rolling,
+                                "threshold": float(value), "consecutive": sessions.consecutive})
         # This socket is outbound only. Watch for disconnect even during attach.
         tasks = [asyncio.create_task(stream(socket, queue)), asyncio.create_task(socket.receive())]
         done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)

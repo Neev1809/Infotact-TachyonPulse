@@ -37,6 +37,8 @@ def build_parser() -> argparse.ArgumentParser:
     watch.add_argument("--allow-remote", action="store_true")
     serve = commands.add_parser("serve", help="Serve profiles on http://127.0.0.1:8100")
     serve.add_argument("--interval", type=int, choices=range(1, 11), default=2)
+    serve.add_argument("--alert-threshold", type=float, default=20)
+    serve.add_argument("--alert-consecutive", type=positive_duration, default=2)
     serve.add_argument("--rolling-seconds", type=int, default=30, help="History in seconds (up to 120)")
     diff = commands.add_parser("diff", help="Compare folded profiles by leaf share")
     diff.add_argument("--out", type=Path, help="Offline HTML comparison")
@@ -132,6 +134,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             if not is_admin():
                 print("Warning: live capture requires Administrator rights. Saved profiles still work.", flush=True)
             app.state.sessions.interval = args.interval
+            if not 0 <= args.alert_threshold <= 100:
+                parser.error("--alert-threshold must be between 0 and 100")
+            app.state.sessions.threshold = args.alert_threshold
+            app.state.sessions.consecutive = args.alert_consecutive
             app.state.sessions.rolling = args.rolling_seconds
             uvicorn.run(app, host="127.0.0.1", port=8100, ws_max_size=1024)
             return 0

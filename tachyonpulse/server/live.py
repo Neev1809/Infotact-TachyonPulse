@@ -9,6 +9,7 @@ from pathlib import Path
 import psutil
 
 from tachyonpulse.blocker.detector import find_blockers
+from tachyonpulse.server.alerts import Alerts
 from tachyonpulse.flamegraph import folded_to_tree, parse_folded
 from tachyonpulse.sampler.attach import build_attach_command, is_admin
 
@@ -71,22 +72,26 @@ class LiveSession:
         self.sample = sampler
         self.interval = interval
         self.rolling = rolling
-        self.clients = set()
+        self.clients = {}
         self.task = None
         self.windows = deque(maxlen=math.ceil(rolling / interval))
 
-    def subscribe(self):
+    def subscribe(self, threshold=20, consecutive=2):
         queue = asyncio.Queue(maxsize=1)
-        self.clients.add(queue)
+        self.clients[queue] = Alerts(threshold, consecutive)
         if self.task is None:
             self.task = asyncio.create_task(self.run())
         return queue
 
     def publish(self, message):
-        for queue in self.clients:
+        for queue, evaluator in self.clients.items():
+            event = message
+            if message["type"] == "snapshot":
+                alerts = evaluator.update(message["window"]["blockers"], message["timestamp"])
+                event = dict(message, alerts=alerts)
             if queue.full():
                 queue.get_nowait()
-            queue.put_nowait(message)
+            queue.put_nowait(event)
 
     async def run(self):
         loop = asyncio.get_running_loop()
@@ -120,9 +125,10 @@ class Sessions:
         self.factory, self.interval, self.rolling = factory, interval, rolling
         self.limit, self.clients = limit, clients
         self.active = {}
+        self.threshold, self.consecutive = 20, 2
         self.lock = asyncio.Lock()
 
-    async def join(self, pid):
+    async def join(self, pid, threshold=None):
         async with self.lock:
             session = self.active.get(pid)
             if session is None:
@@ -134,12 +140,12 @@ class Sessions:
                 raise ValueError("Session ended. Retry after disconnect.")
             if len(session.clients) >= self.clients:
                 raise ValueError("Too many viewers for this PID.")
-            return session.subscribe()
+            return session.subscribe(self.threshold if threshold is None else threshold, self.consecutive)
 
     async def leave(self, pid, queue):
         async with self.lock:
             session = self.active[pid]
-            session.clients.remove(queue)
+            del session.clients[queue]
             if not session.clients:
                 session.task.cancel()
                 await asyncio.gather(session.task, return_exceptions=True)
