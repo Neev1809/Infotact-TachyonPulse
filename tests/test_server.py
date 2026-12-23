@@ -1,7 +1,26 @@
 import pytest
+import json
 from fastapi.testclient import TestClient
 
 from tachyonpulse.server import app as server
+
+
+def test_snapshot_browser(client, tmp_path, monkeypatch):
+    monkeypatch.setattr(server, "SNAPSHOTS", tmp_path)
+    for pid, day in [(321, "01"), (111, "02")]:
+        name = f"hung-{pid}-202612{day}T102030123456Z"
+        meta = dict(pid=pid, failure_type="timeout", status="saved", timestamp=day)
+        (tmp_path / (name + ".json")).write_text(json.dumps(meta))
+        (tmp_path / (name + ".txt")).write_text("freeze")
+    assert [r["pid"] for r in client.get("/api/snapshots").json()] == [111, 321]
+    assert client.get("/api/snapshots/" + name).json() == {"metadata": meta, "text": "freeze"}
+    assert client.get("/api/snapshots/hung-1-20261201T102030123456Z").status_code == 404
+    assert client.get("/api/snapshots", headers={"Origin": "https://example.org"}).status_code == 403
+
+
+@pytest.mark.parametrize("name", ["..%5Cconfig", "%2e%2e%2fconfig", "a.json", "hung-5-x", "test:ads"])
+def test_snapshot_traversal(client, name):
+    assert client.get("/api/snapshots/" + name).status_code in (400, 404)
 
 
 @pytest.fixture

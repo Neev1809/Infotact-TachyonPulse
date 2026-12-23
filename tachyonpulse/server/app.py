@@ -1,6 +1,7 @@
 """Local evidence API and live profile subscriptions."""
 
 import asyncio
+import json
 import os
 import re
 from dataclasses import asdict
@@ -8,15 +9,17 @@ from pathlib import Path
 
 import psutil
 from anyio import CancelScope
-from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
 from tachyonpulse.diff.engine import diff_profiles
 from tachyonpulse.blocker.detector import find_blockers
 from tachyonpulse.flamegraph import folded_to_tree, read_folded
 from tachyonpulse.server.live import Sessions
+from tachyonpulse.watchdog import NAME
 
 EVIDENCE = Path(__file__).resolve().parents[2] / "evidence"
+SNAPSHOTS = EVIDENCE.parent / "snapshots"
 app = FastAPI(title="TachyonPulse profiles")
 app.state.sessions = Sessions()
 app.state.origins = os.getenv("TACHYON_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
@@ -71,6 +74,58 @@ def blockers(file: str):
 def compare(before: str, after: str, min_samples: int = Query(30, ge=1, le=10_000_000),
             threshold: float = Query(2, ge=0, le=100)):
     return asdict(diff_profiles(profile(before), profile(after), min_samples, threshold))
+
+
+def private_folder(request):
+    origin = request.headers.get("origin")
+    if origin is not None and origin not in app.state.origins:
+        raise HTTPException(403, "Untrusted origin.")
+    if request.url.hostname not in {"127.0.0.1", "localhost", "testserver"}:
+        raise HTTPException(403, "Local dashboard only.")
+    if SNAPSHOTS.is_symlink() or SNAPSHOTS.is_junction():
+        raise HTTPException(403, "Invalid snapshot folder.")
+
+
+def snapshot_data(name, suffix):
+    if not NAME.fullmatch(name):
+        raise HTTPException(400, "Invalid snapshot name.")
+    path = SNAPSHOTS / (name + suffix)
+    if path.is_symlink() or path.resolve().parent != SNAPSHOTS.resolve():
+        raise HTTPException(400, "Invalid snapshot path.")
+    try:
+        data = path.read_text(encoding="utf-8")
+        if suffix == ".txt":
+            return data
+        meta = json.loads(data)
+        if not isinstance(meta, dict) or not all(k in meta for k in ("pid", "timestamp", "failure_type", "status")):
+            raise ValueError
+        return meta
+    except OSError:
+        raise HTTPException(404, "Snapshot unavailable.")
+    except ValueError:
+        raise HTTPException(422, "Unreadable snapshot.")
+
+
+@app.get("/api/snapshots")
+def snapshots(request: Request):
+    private_folder(request)
+    rows = []
+    for path in SNAPSHOTS.glob("hung-*.json"):
+        try:
+            meta = snapshot_data(path.stem, ".json")
+        except HTTPException:
+            continue
+        rows.append(dict(name=path.stem, **{key: meta[key] for key in
+                         ("timestamp", "pid", "failure_type", "status")}))
+    return sorted(rows, key=lambda row: row["name"].rsplit("-", 1)[1], reverse=True)
+
+
+@app.get("/api/snapshots/{name}")
+def snapshot(name: str, request: Request):
+    private_folder(request)
+    meta = snapshot_data(name, ".json")
+    text = "" if meta["status"] == "process exited" else snapshot_data(name, ".txt")
+    return {"metadata": meta, "text": text}
 
 
 @app.get("/api/processes")
