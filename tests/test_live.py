@@ -167,4 +167,7 @@ def test_disconnect_reaps_real_child(client, monkeypatch, tmp_path):
                 break
             time.sleep(0.02)
         child = psutil.Process(int(marker.read_text()))
+    # Windows can still be finalizing the venv launcher's child on disconnect.
+    # Require exit well before the test child's 15-second natural lifetime.
+    child.wait(timeout=3)
     assert not child.is_running()

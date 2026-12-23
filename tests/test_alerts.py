@@ -37,4 +37,3 @@ def test_custom_rules():
         assert not evaluator.update([hit(share)], index)
     assert evaluator.update([hit(99)], 4)[0]["state"] == "active"
     assert evaluator.update([], 5)[0]["state"] == "cleared"
-
