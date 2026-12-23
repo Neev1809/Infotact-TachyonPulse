@@ -24,6 +24,17 @@ def build_parser() -> argparse.ArgumentParser:
     """Build the public TachyonPulse command-line parser."""
     parser = argparse.ArgumentParser(prog="tachyonpulse", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    watch = commands.add_parser("watch", help="Save snapshots after repeated health failures")
+    watch.add_argument("--pid", type=int, required=True)
+    watch.add_argument("--health-url", required=True)
+    watch.add_argument("--interval", type=float, default=2)
+    watch.add_argument("--timeout", type=float, default=2)
+    watch.add_argument("--failures", type=positive_duration, default=2)
+    watch.add_argument("--min-gap", type=float, default=60)
+    watch.add_argument("--dump-timeout", type=float, default=15)
+    watch.add_argument("--retention", type=positive_duration, default=20)
+    watch.add_argument("--out", type=Path, default=Path("snapshots"))
+    watch.add_argument("--allow-remote", action="store_true")
     serve = commands.add_parser("serve", help="Serve profiles on http://127.0.0.1:8100")
     serve.add_argument("--interval", type=int, choices=range(1, 11), default=2)
     serve.add_argument("--rolling-seconds", type=int, default=30, help="History in seconds (up to 120)")
@@ -67,6 +78,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        if args.command == "watch":
+            import asyncio
+            import psutil
+            from tachyonpulse.watchdog import Watchdog
+            from tachyonpulse.sampler.attach import check_pid, is_admin
+            check_pid(args.pid)
+            if not is_admin():
+                print("Warning: snapshots require Administrator rights.", flush=True)
+            try:
+                monitor = Watchdog(**{k: v for k, v in vars(args).items() if k != "command"})
+                asyncio.run(monitor.run())
+            except KeyboardInterrupt:
+                pass
+            except psutil.Error as exc:
+                raise ValueError(f"Cannot monitor PID {args.pid}: {exc}") from exc
+            return 0
         if args.command == "diff":
             for path in (args.before, args.after):
                 if path.stat().st_size == 0:
