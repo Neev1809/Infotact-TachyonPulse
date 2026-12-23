@@ -1,0 +1,21 @@
+Stack dump for PID 17484, thread 10384 (main thread, idle; most recent call last):
+  File "simulator\hang_app.py", line 57, in <module>
+    uvicorn.run(app, host="127.0.0.1", port=8003)
+  File ".venv\Lib\site-packages\uvicorn\main.py", line 655, in run
+    server.run()
+  File ".venv\Lib\site-packages\uvicorn\server.py", line 86, in Server.run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python315\Lib\asyncio\runners.py", line 205, in run
+    return runner.run(main)
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python315\Lib\asyncio\runners.py", line 128, in Runner.run
+    return self._loop.run_until_complete(task)
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python315\Lib\asyncio\base_events.py", line 717, in BaseEventLoop.run_until_complete
+    self.run_forever()
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python315\Lib\asyncio\base_events.py", line 688, in BaseEventLoop.run_forever
+    self._run_once()
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python315\Lib\asyncio\base_events.py", line 2038, in BaseEventLoop._run_once
+    event_list = self._selector.select(timeout)
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python315\Lib\asyncio\windows_events.py", line 445, in IocpProactor.select
+    self._poll(timeout)
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python315\Lib\asyncio\windows_events.py", line 781, in IocpProactor._poll
+    status = _overlapped.GetQueuedCompletionStatus(self._iocp, ms)
