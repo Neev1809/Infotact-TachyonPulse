@@ -5,17 +5,17 @@ Stack dump for PID 35784, thread 35788 (main thread, has GIL, on CPU; most recen
     server.run()
   File ".venv\Lib\site-packages\uvicorn\server.py", line 86, in Server.run
     return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
-  File "C:\Users\NEEV\AppData\Local\Programs\Python\Python315\Lib\asyncio\runners.py", line 205, in run
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python315\Lib\asyncio\runners.py", line 205, in run
     return runner.run(main)
-  File "C:\Users\NEEV\AppData\Local\Programs\Python\Python315\Lib\asyncio\runners.py", line 128, in Runner.run
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python315\Lib\asyncio\runners.py", line 128, in Runner.run
     return self._loop.run_until_complete(task)
-  File "C:\Users\NEEV\AppData\Local\Programs\Python\Python315\Lib\asyncio\base_events.py", line 717, in BaseEventLoop.run_until_complete
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python315\Lib\asyncio\base_events.py", line 717, in BaseEventLoop.run_until_complete
     self.run_forever()
-  File "C:\Users\NEEV\AppData\Local\Programs\Python\Python315\Lib\asyncio\base_events.py", line 688, in BaseEventLoop.run_forever
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python315\Lib\asyncio\base_events.py", line 688, in BaseEventLoop.run_forever
     self._run_once()
-  File "C:\Users\NEEV\AppData\Local\Programs\Python\Python315\Lib\asyncio\base_events.py", line 2079, in BaseEventLoop._run_once
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python315\Lib\asyncio\base_events.py", line 2079, in BaseEventLoop._run_once
     handle._run()
-  File "C:\Users\NEEV\AppData\Local\Programs\Python\Python315\Lib\asyncio\events.py", line 94, in Handle._run
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python315\Lib\asyncio\events.py", line 94, in Handle._run
     self._context.run(self._callback, *self._args)
   File ".venv\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 415, in RequestResponseCycle.run_asgi
     result = await app(  # type: ignore[func-returns-value]
@@ -57,9 +57,9 @@ Stack dump for PID 35784, thread 35788 (main thread, has GIL, on CPU; most recen
     return await dependant.call(**values)
   File "simulator\target_app.py", line 47, in slow_json
     parsed_payload = json.loads(LARGE_JSON_PAYLOAD)
-  File "C:\Users\NEEV\AppData\Local\Programs\Python\Python315\Lib\json\__init__.py", line 371, in loads
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python315\Lib\json\__init__.py", line 371, in loads
     return _default_decoder.decode(s)
-  File "C:\Users\NEEV\AppData\Local\Programs\Python\Python315\Lib\json\decoder.py", line 358, in JSONDecoder.decode
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python315\Lib\json\decoder.py", line 358, in JSONDecoder.decode
     obj, end = self.raw_decode(s, idx=_w(s, 0).end())
-  File "C:\Users\NEEV\AppData\Local\Programs\Python\Python315\Lib\json\decoder.py", line 374, in JSONDecoder.raw_decode
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python315\Lib\json\decoder.py", line 374, in JSONDecoder.raw_decode
     obj, end = self.scan_once(s, idx)

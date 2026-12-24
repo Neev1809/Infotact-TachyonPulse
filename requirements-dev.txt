@@ -1,0 +1,3 @@
+-r requirements.txt
+# Source checks are separate from the runtime install.
+ruff==0.17.8
