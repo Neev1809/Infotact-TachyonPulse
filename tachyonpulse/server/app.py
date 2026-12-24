@@ -9,17 +9,24 @@ from pathlib import Path
 
 import psutil
 from anyio import CancelScope
-from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
+from fastapi import (
+    FastAPI,
+    HTTPException,
+    Query,
+    Request,
+    WebSocket,
+    WebSocketDisconnect,
+)
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from tachyonpulse.diff.engine import diff_profiles
 from tachyonpulse.blocker.detector import find_blockers
+from tachyonpulse.diff.engine import diff_profiles
 from tachyonpulse.flamegraph import folded_to_tree, read_folded
+from tachyonpulse.report import build_report
 from tachyonpulse.server.live import Sessions
 from tachyonpulse.watchdog import NAME
-from tachyonpulse.report import build_report
 
 EVIDENCE = Path(__file__).resolve().parents[2] / "evidence"
 SNAPSHOTS = EVIDENCE.parent / "snapshots"
@@ -182,8 +189,8 @@ def processes():
                 entry = "-m " + args[1]
             elif args and args[0].endswith((".py", ".pyw")):
                 entry = Path(args[0]).name
-            result.append(dict(pid=proc.pid, command=f"{name} {entry}".strip()[:80],
-                               start_time=proc.create_time()))
+            result.append({"pid": proc.pid, "command": f"{name} {entry}".strip()[:80],
+                               "start_time": proc.create_time()})
         except (psutil.Error, OSError):
             continue
     return result

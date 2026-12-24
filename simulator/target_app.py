@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 import uvicorn
 from fastapi import FastAPI
 
-
+# Deliberately retained between requests for the leak demonstration.
 LEAKED_BUFFERS: list[bytes] = []
 LARGE_JSON_PAYLOAD = ""
 
@@ -37,7 +37,7 @@ async def ok() -> dict[str, str]:
 @app.get("/block")
 async def block() -> dict[str, str]:
     # Intentional event-loop blocker: synchronous sleep pauses every async task.
-    time.sleep(0.05)
+    time.sleep(0.05)  # noqa: ASYNC251 - deliberate event-loop freeze for profiling
     return {"status": "blocked"}
 
 

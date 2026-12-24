@@ -64,7 +64,7 @@ def find_blockers(folded_lines, threshold_pct=0.0, *, profile_only=False):
             match = stack[-1], "hot leaf only"
         if match:
             name, basis = match
-            results.append(dict(leaf_function=name, stack=list(stack), samples=count,
-                                percent_of_total=percent, attribution=task or "loop heuristic",
-                                basis=basis))
+            results.append({"leaf_function": name, "stack": list(stack), "samples": count,
+                                "percent_of_total": percent, "attribution": task or "loop heuristic",
+                                "basis": basis})
     return results

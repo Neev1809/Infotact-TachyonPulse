@@ -1,14 +1,14 @@
 """Run the Windows review from the repository root in Administrator PowerShell."""
 
 import argparse
-from contextlib import contextmanager
 import ctypes
 import json
-from pathlib import Path
 import subprocess
 import sys
-from threading import Thread
 import time
+from contextlib import contextmanager
+from pathlib import Path
+from threading import Thread
 
 import psutil
 

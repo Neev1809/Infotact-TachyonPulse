@@ -1,7 +1,7 @@
 """Offline report with a server-rendered SVG flamegraph and embedded JSON."""
+import json
 from dataclasses import asdict
 from html import escape
-import json
 
 
 def _flamegraph(tree):
@@ -42,9 +42,9 @@ th,td{padding:8px;text-align:right;border-bottom:1px solid #dee6ed}
 th:first-child,td:first-child{text-align:left;overflow-wrap:anywhere}
 th{background:#edf3f8}svg{width:100%;font:12px monospace}
 </style><h1>TachyonPulse · Profile comparison</h1>""",
-            f"<p>{result.before_total} → {result.after_total} samples. "
+            (f"<p>{result.before_total} → {result.after_total} samples. "
             "Width shows after share. Coral indicates increases, teal decreases and grey noise. "
-            "Hover for counts. Removed paths have zero width.</p>", _flamegraph(result.tree)]
+            "Hover for counts. Removed paths have zero width.</p>"), _flamegraph(result.tree)]
     for title, rows in (("Self regressions", result.regressions),
                         ("Self improvements", result.improvements), ("New", result.new),
                         ("Removed", result.removed), ("Within noise", result.noise),

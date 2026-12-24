@@ -64,6 +64,6 @@ from collapsed stacks.
 
 - [evidence/leak.txt](../evidence/leak.txt) records process ID, request count and RSS.
 - [evidence/load.txt](../evidence/load.txt) contains the full traffic summary.
-- [evidence/samples.txt](../evidence/samples.txt) contains binary pstats data.
+- The original binary pstats capture stays local because it contains user paths. Use the tracked folded stacks for reports.
 - [evidence/snapshot.txt](../evidence/snapshot.txt) contains the main thread dump.
 - [evidence/stacks.txt](../evidence/stacks.txt) contains collapsed stacks by thread.

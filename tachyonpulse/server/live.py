@@ -3,15 +3,15 @@ import asyncio
 import math
 import tempfile
 from collections import deque
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import psutil
 
 from tachyonpulse.blocker.detector import find_blockers
-from tachyonpulse.server.alerts import Alerts
 from tachyonpulse.flamegraph import folded_to_tree, parse_folded
 from tachyonpulse.sampler.attach import build_attach_command, is_admin
+from tachyonpulse.server.alerts import Alerts
 
 
 def live_rows(path):
@@ -63,7 +63,7 @@ class Profiler:
 
 
 def view(rows):
-    return dict(tree=folded_to_tree(rows), blockers=find_blockers(rows))
+    return {"tree": folded_to_tree(rows), "blockers": find_blockers(rows)}
 
 
 class LiveSession:
@@ -107,16 +107,16 @@ class LiveSession:
                 seq += 1
                 window = view(rows)
                 combined = [row for _, batch in self.windows for row in batch]
-                self.publish(dict(type="snapshot", seq=seq,
-                    rejected_rows=getattr(self.sample, "rejected", 0),
-                    timestamp=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-                    window_seconds=self.interval, total_samples=window["tree"]["value"],
-                    window=window, rolling=dict(seconds=self.rolling, **view(combined))))
+                self.publish({"type": "snapshot", "seq": seq,
+                    "rejected_rows": getattr(self.sample, "rejected", 0),
+                    "timestamp": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+                    "window_seconds": self.interval, "total_samples": window["tree"]["value"],
+                    "window": window, "rolling": dict(seconds=self.rolling, **view(combined))})
                 await asyncio.sleep(max(0, self.interval - (loop.time() - start)))
         except (psutil.NoSuchProcess, ProcessLookupError):
-            self.publish(dict(type="ended", message=f"PID {self.pid} exited or was not found."))
-        except Exception as exc:
-            self.publish(dict(type="error", message=str(exc) or type(exc).__name__))
+            self.publish({"type": "ended", "message": f"PID {self.pid} exited or was not found."})
+        except Exception as exc:  # noqa: BLE001 - notify all subscribers when the sampler task fails
+            self.publish({"type": "error", "message": str(exc) or type(exc).__name__})
 
 
 class Sessions:

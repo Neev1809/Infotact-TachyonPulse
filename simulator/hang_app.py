@@ -34,7 +34,7 @@ async def ok():
 @app.get("/freeze")
 async def freeze():
     # Intentional hang of the only event loop, including /health.
-    time.sleep(25)
+    time.sleep(25)  # noqa: ASYNC251 - deliberate event-loop freeze for profiling
     return {"status": "recovered"}
 
 

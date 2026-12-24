@@ -2,7 +2,7 @@
 import json
 import platform
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from html import escape
 from pathlib import Path
 
@@ -70,7 +70,7 @@ def build_report(source, *, compare=None, snapshot=None, pid=None, duration=None
                      [(name, f"{n:,}", f"{100*n/total:.2f}%") for name, n in counts.most_common(10)])
 
     name = title or (Path(source).name if isinstance(source, (str, Path)) else "Folded profile")
-    stamp = datetime.now(timezone.utc).strftime("%d %b %Y · %H:%M:%S UTC")
+    stamp = datetime.now(UTC).strftime("%d %b %Y · %H:%M:%S UTC")
     blockers = find_blockers(rows)
     candidates = table(["Candidate", "Sampled leaf", "Evidence", "Samples", "Share"],
                        [(b["leaf_function"], b["stack"][-1], b["basis"] + " · " + b["attribution"],
@@ -85,7 +85,7 @@ def build_report(source, *, compare=None, snapshot=None, pid=None, duration=None
 <header><div><b>⌁ &nbsp; TachyonPulse {safe(__version__)}</b><span>{stamp}</span></div>
 <h1>{heading}</h1><div>{safe(name)}<span>Python {safe(platform.python_version())} · generator</span></div></header>
 <main><section class="metrics">
-<div>Samples<strong>{total:,}</strong></div><div>Distinct stacks<strong>{len(set(line.rsplit(None,1)[0] for line in rows)):,}</strong></div>
+<div>Samples<strong>{total:,}</strong></div><div>Distinct stacks<strong>{len({line.rsplit(None,1)[0] for line in rows}):,}</strong></div>
 <div>Profile PID<strong>{safe(pid or 'Unknown')}</strong></div>
 <div>Capture duration<strong>{safe(duration or 'Unknown')}</strong></div></section>
 <section><h2>Event-loop blockers</h2>

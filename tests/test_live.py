@@ -41,8 +41,8 @@ class Fake:
 @pytest.fixture
 def client(monkeypatch):
     from starlette.datastructures import State
-    monkeypatch.setattr(app, "state", State(dict(sessions=live.Sessions(Fake, 0.02, 0.2),
-                                                origins=list(app.state.origins), allow_missing_origin=False)))
+    monkeypatch.setattr(app, "state", State({"sessions": live.Sessions(Fake, 0.02, 0.2),
+                                                "origins": list(app.state.origins), "allow_missing_origin": False}))
     with TestClient(app) as api:
         yield api
 
@@ -154,8 +154,8 @@ def test_drop_and_expiry():
 def test_disconnect_reaps_real_child(client, monkeypatch, tmp_path):
     marker = tmp_path / "pid"
     def command(*args):
-        return [sys.executable, "-c", "import os,time,pathlib; "
-                f"pathlib.Path({str(marker)!r}).write_text(str(os.getpid())); time.sleep(15)"]
+        return [sys.executable, "-c", ("import os,time,pathlib; "
+                f"pathlib.Path({str(marker)!r}).write_text(str(os.getpid())); time.sleep(15)")]
     monkeypatch.setattr(live, "build_attach_command", command)
     monkeypatch.setattr(live, "is_admin", lambda: True)
     app.state.sessions.factory = live.Profiler

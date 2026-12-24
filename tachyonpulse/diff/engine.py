@@ -70,9 +70,9 @@ def diff_profiles(before_lines, after_lines, min_samples=30, threshold=2.0) -> D
         label = "within noise"
         if significant:
             label = "regression" if delta > 0 else "improvement"
-        return dict(name=name, before_samples=x, after_samples=y, before_pct=before,
-                    after_pct=after, delta_pct_points=delta, significant=significant,
-                    ratio=after / before if before else None, label=label)
+        return {"name": name, "before_samples": x, "after_samples": y, "before_pct": before,
+                    "after_pct": after, "delta_pct_points": delta, "significant": significant,
+                    "ratio": after / before if before else None, "label": label}
 
     def rows(first, second):
         values = [stats(name, first[name], second[name]) for name in first.keys() | second.keys()]
@@ -104,7 +104,7 @@ def diff_profiles(before_lines, after_lines, min_samples=30, threshold=2.0) -> D
         group.sort(key=lambda r: -abs(r["delta_pct_points"]))
 
     def node(name):
-        return dict(name=name, before=0, after=0, children={})
+        return {"name": name, "before": 0, "after": 0, "children": {}}
 
     root = node("root")
     for side, stacks in (("before", a), ("after", b)):

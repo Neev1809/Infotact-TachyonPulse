@@ -7,12 +7,12 @@ baseline and profiling to reduce order bias. Run from the project root.
 import argparse
 import asyncio
 import json
-from pathlib import Path
 import statistics
 import subprocess
 import sys
 import tempfile
 import time
+from pathlib import Path
 
 import httpx
 import psutil
@@ -35,8 +35,8 @@ async def measure(client, seconds, concurrency):
 
     counts = await asyncio.gather(*(worker(i) for i in range(concurrency)))
     elapsed = time.perf_counter() - start
-    return dict(rps=sum(counts) / elapsed, requests=sum(counts), elapsed=elapsed,
-                client_cpu_pct=process.cpu_percent())
+    return {"rps": sum(counts) / elapsed, "requests": sum(counts), "elapsed": elapsed,
+                "client_cpu_pct": process.cpu_percent()}
 
 
 async def profiled(client, args):
@@ -47,7 +47,7 @@ async def profiled(client, args):
                    "--duration", str(args.seconds + 2), "--out", str(output)]
         if args.sampling_rate:
             command.extend(["--sampling-rate", args.sampling_rate])
-        with subprocess.Popen(command) as proc:
+        with subprocess.Popen(command) as proc:  # noqa: ASYNC220 - launch before timing starts
             await asyncio.sleep(1)
             if proc.poll() is not None:
                 raise RuntimeError("Attach exited before measurement.")

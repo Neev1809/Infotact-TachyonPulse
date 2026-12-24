@@ -1,5 +1,6 @@
-import pytest
 import json
+
+import pytest
 from fastapi.testclient import TestClient
 
 from tachyonpulse.server import app as server
@@ -9,7 +10,7 @@ def test_snapshot_browser(client, tmp_path, monkeypatch):
     monkeypatch.setattr(server, "SNAPSHOTS", tmp_path)
     for pid, day in [(321, "01"), (111, "02")]:
         name = f"hung-{pid}-202612{day}T102030123456Z"
-        meta = dict(pid=pid, failure_type="timeout", status="saved", timestamp=day)
+        meta = {"pid": pid, "failure_type": "timeout", "status": "saved", "timestamp": day}
         (tmp_path / (name + ".json")).write_text(json.dumps(meta))
         (tmp_path / (name + ".txt")).write_text("freeze")
     assert [r["pid"] for r in client.get("/api/snapshots").json()] == [111, 321]
@@ -76,7 +77,7 @@ def test_missing_and_invalid(client):
                                          ("missing", 404), ("samples.txt", 422)])
 @pytest.mark.parametrize("side", ["before", "after"])
 def test_diff_files(client, name, status, side):
-    params = dict(before="example.folded", after="example.folded")
+    params = {"before": "example.folded", "after": "example.folded"}
     params[side] = name
     assert client.get("/api/diff", params=params).status_code == status
 

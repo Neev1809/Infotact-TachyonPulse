@@ -11,7 +11,6 @@ from collections.abc import Sequence
 
 import httpx
 
-
 ROUTES: tuple[tuple[str, int], ...] = (
     ("/ok", 40),
     ("/block", 20),

@@ -2,8 +2,8 @@ from tachyonpulse.server.alerts import Alerts
 
 
 def hit(percent=20, name="time.sleep"):
-    return dict(leaf_function=name, stack=["root", "loop", "call", "handler", name],
-                percent_of_total=percent)
+    return {"leaf_function": name, "stack": ["root", "loop", "call", "handler", name],
+                "percent_of_total": percent}
 
 
 def test_one_alert_then_clear():

@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 from collections.abc import Sequence
+from pathlib import Path
 
-from tachyonpulse.sampler.attach import AttachError, run_attach, run_dump
 from tachyonpulse.blocker.detector import find_blockers
 from tachyonpulse.diff.engine import diff_profiles
 from tachyonpulse.flamegraph import read_folded
+from tachyonpulse.sampler.attach import AttachError, run_attach, run_dump
 
 
 def positive_duration(value: str) -> int:
@@ -102,9 +102,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         if args.command == "watch":
             import asyncio
+
             import psutil
-            from tachyonpulse.watchdog import Watchdog
+
             from tachyonpulse.sampler.attach import check_pid, is_admin
+            from tachyonpulse.watchdog import Watchdog
             check_pid(args.pid)
             if not is_admin():
                 print("Warning: snapshots require Administrator rights.", flush=True)
@@ -147,8 +149,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "serve":
             import uvicorn
 
-            from tachyonpulse.server.app import app
             from tachyonpulse.sampler.attach import is_admin
+            from tachyonpulse.server.app import app
             if not args.interval <= args.rolling_seconds <= 120:
                 parser.error("--rolling-seconds must be between --interval and 120")
             if not is_admin():

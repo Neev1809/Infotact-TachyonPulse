@@ -2,11 +2,11 @@
 
 import argparse
 import ctypes
-from pathlib import Path
 import subprocess
 import sys
-from threading import Thread
 import time
+from pathlib import Path
+from threading import Thread
 
 import psutil
 
@@ -78,7 +78,7 @@ def main():
             args = ["-m", "tachyonpulse", action, "--pid", str(target.pid),
                     *flags, "--out", path.as_posix()]
             print("python", *args, flush=True)
-            if subprocess.run([sys.executable, *args]).returncode:
+            if subprocess.run([sys.executable, *args], check=False).returncode:
                 sys.exit(f"{action} failed. See the diagnostic above.")
             if not path.is_file() or not path.stat().st_size:
                 sys.exit(f"Missing or empty capture: {path}")
@@ -89,7 +89,7 @@ def main():
         if smoke:
             command = [sys.executable, "benchmarks/overhead.py", "--pid", str(target.pid),
                        "--seconds", "10", "--rounds", "2", "--smoke"]
-            if subprocess.run(command).returncode:
+            if subprocess.run(command, check=False).returncode:
                 sys.exit("Smoke check failed. The capture files are preserved.")
     finally:
         for process in (load, server):

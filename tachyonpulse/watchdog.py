@@ -8,7 +8,7 @@ import re
 import sys
 import time
 from collections import deque
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -61,7 +61,7 @@ def save(folder, stem, meta, text, retention):
 
 
 def log(message):
-    print(datetime.now(timezone.utc).isoformat(), message, flush=True)
+    print(datetime.now(UTC).isoformat(), message, flush=True)
 
 
 class Watchdog:
@@ -86,12 +86,12 @@ class Watchdog:
         self.last = -math.inf
 
     async def record(self, reason, exited=False):
-        at = datetime.now(timezone.utc)
+        at = datetime.now(UTC)
         stem = f"hung-{self.pid}-{at:%Y%m%dT%H%M%S%fZ}"
-        meta = dict(timestamp=at.isoformat(), pid=self.pid, health_url=self.url,
-                    failure_type=reason, failure_count=self.streak, response_ms=list(self.times),
-                    python_version=platform.python_version(), commands=[], exit_codes=[],
-                    dump_exit_code=None, status="process exited")
+        meta = {"timestamp": at.isoformat(), "pid": self.pid, "health_url": self.url,
+                    "failure_type": reason, "failure_count": self.streak, "response_ms": list(self.times),
+                    "python_version": platform.python_version(), "commands": [], "exit_codes": [],
+                    "dump_exit_code": None, "status": "process exited"}
         sections = []
         if not exited:
             prefix = [sys.executable, "-m", "profiling.sampling", "dump"]
@@ -117,7 +117,7 @@ class Watchdog:
             except OSError as exc:
                 meta["status"] = f"dump failed: {exc}"
                 sections.append(meta["status"])
-        meta["finished"] = datetime.now(timezone.utc).isoformat()
+        meta["finished"] = datetime.now(UTC).isoformat()
         await asyncio.to_thread(save, self.out, stem, meta,
                                 "\n".join(sections) if sections else None, self.retention)
         if meta["status"] == "saved":

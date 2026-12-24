@@ -1,6 +1,7 @@
 """Measure real WebSocket snapshot gaps or run the informal Day 13 comparison."""
 import argparse
 import asyncio
+import itertools
 import json
 import statistics
 from datetime import datetime
@@ -25,18 +26,18 @@ async def watch(pid, seconds, ready=None):
                 raise RuntimeError(msg["message"])
             if (msg["window_seconds"], msg["rolling"]["seconds"]) != (2, 30):
                 raise RuntimeError("Expected the default 2 s and 30 s settings.")
-            rows.append(dict(seq=msg["seq"], timestamp=msg["timestamp"], samples=msg["total_samples"],
-                             rejected_rows=msg.get("rejected_rows"),
-                             block=any(b["leaf_function"] == "time.sleep" and
+            rows.append({"seq": msg["seq"], "timestamp": msg["timestamp"], "samples": msg["total_samples"],
+                             "rejected_rows": msg.get("rejected_rows"),
+                             "block": any(b["leaf_function"] == "time.sleep" and
                                        "target_app.py:block:40" in b["stack"]
-                                       for b in msg["window"]["blockers"])))
+                                       for b in msg["window"]["blockers"])})
             if ready:
                 ready.set()
             times = [datetime.fromisoformat(row["timestamp"]) for row in rows]
             if (times[-1] - times[0]).total_seconds() >= seconds:
                 break
-    gaps = [(b - a).total_seconds() for a, b in zip(times, times[1:])]
-    return dict(rows=rows, gaps=gaps, mean=statistics.mean(gaps), minimum=min(gaps), maximum=max(gaps))
+    gaps = [(b - a).total_seconds() for a, b in itertools.pairwise(times)]
+    return {"rows": rows, "gaps": gaps, "mean": statistics.mean(gaps), "minimum": min(gaps), "maximum": max(gaps)}
 
 
 async def connected(client, pid):
@@ -59,7 +60,7 @@ async def run(pid, mode):
     path = Path(f"evidence/live-{mode}.json")
     if path.exists():
         raise FileExistsError(path)
-    data = dict(pid=pid, interval=2, rolling=30)
+    data = {"pid": pid, "interval": 2, "rolling": 30}
     if mode == "timing":
         data.update(await watch(pid, 60))
         print(data["mean"], data["minimum"], data["maximum"])

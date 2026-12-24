@@ -2,8 +2,8 @@ import re
 
 import pytest
 
-from tachyonpulse.report import build_report
 from tachyonpulse.cli import main
+from tachyonpulse.report import build_report
 
 
 def test_summary_and_compare():
@@ -25,7 +25,7 @@ def test_escaping_and_offline(tmp_path):
     assert payload not in html and "</script><!--" not in html
     assert "&lt;script&gt;alert(1)" in html and "&lt;/script&gt;&lt;!--" in html
     assert html.count("<script>") == html.count("</script>") == 1
-    assert not re.search(r"https?://|@import|@font-face|(?:src|href)=", html, re.I)
+    assert not re.search(r"https?://|@import|@font-face|(?:src|href)=", html, re.IGNORECASE)
     assert "default-src 'none'" in html and "@media print" in html
 
 

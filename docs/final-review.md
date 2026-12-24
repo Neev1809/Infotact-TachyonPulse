@@ -39,6 +39,6 @@ A slow API can spend most of its time waiting. I built a Windows tool to see whe
 
 ## Failures and next steps
 
-Results cover one Windows machine. A shared load client approached saturation. The [first live benchmark](../evidence/live-overhead-incomplete.json) stopped on malformed data. After the parser fix, six of 45 windows had rejected rows. Missing observations, short captures and heuristic matches can bias conclusions. The [early CLI notes](day4-cli-notes.md) and [sampling audit](mid-review.md) give the historical context.
+Results cover one Windows machine. A shared load client approached saturation. The [first live benchmark](../evidence/live-overhead-incomplete.json) stopped on malformed data. After the parser fix, six invalid rows were excluded across 45 windows. Missing observations, short captures and heuristic matches can bias conclusions. The [early CLI notes](day4-cli-notes.md) and [sampling audit](mid-review.md) give the historical context.
 
 I would move load generation to another machine, repeat paired trials with latency percentiles, measure how skipped rows affect attribution, and test automatic cleanup after abrupt console closure. I would also validate more real applications before expanding the detector's rules.

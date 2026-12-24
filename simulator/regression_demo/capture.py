@@ -1,9 +1,9 @@
 """Collect two matched folded profiles from the repo root on Windows."""
-from pathlib import Path
 import subprocess
 import sys
 import time
 import urllib.request
+from pathlib import Path
 
 PY = sys.executable
 URL = "http://127.0.0.1:8002"

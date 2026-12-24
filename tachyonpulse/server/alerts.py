@@ -35,7 +35,7 @@ class Alerts:
                 self.pending.pop(key, None)
                 name, stack = key
                 short = stack[:2] + ("…",) + stack[-2:] if len(stack) > 4 else stack
-                self.active[key] = dict(id=next(self.ids), function=name, stack=list(short),
-                                        full_stack=list(stack), first_seen=first, state="active")
+                self.active[key] = {"id": next(self.ids), "function": name, "stack": list(short),
+                                        "full_stack": list(stack), "first_seen": first, "state": "active"}
             self.active[key].update(percent=percent, last_seen=timestamp, quiet=0)
         return [dict(alert) for alert in (*self.active.values(), *self.history)]
