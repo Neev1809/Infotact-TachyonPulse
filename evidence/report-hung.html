@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Performance report · chaotic-samples.txt</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#132e45;font:15px/1.5 system-ui}
+header{background:#10273e;color:white;padding:26px max(4%,(100% - 1140px)/2)}
+header div,.metrics{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header b{color:#65e4c4;font-size:18px}header span{color:#c1d7e5}h1{font-size:34px;margin:20px 0 0}
+main{width:92%;max-width:1140px;margin:18px auto}section{background:white;padding:20px;border:1px solid #dbe5eb;border-radius:12px;margin-bottom:16px;min-width:0}
+h2{font-size:19px;margin:0}strong{display:block;font-size:24px;color:#12354c}p,.metrics{color:#466176}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:8px 5px;border-bottom:1px solid #e0e8ed;overflow-wrap:anywhere}th{background:#ecf4f8}
+td:first-child,th:first-child{text-align:left}td:first-child,pre{font-family:Consolas,monospace}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f7fa;padding:14px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+button{cursor:pointer;border:0;padding:6px 10px;border-radius:5px;background:#153c53;color:white}
+#chart{position:relative;margin-top:12px}#chart button{position:absolute;border-radius:2px;padding:0;height:20px;
+font:12px/20px monospace;white-space:nowrap;overflow:hidden;color:#10283d;text-align:left;box-shadow:inset 0 0 0 .5px white}
+#chart button:hover{outline:2px solid #10273e;z-index:1}output{overflow-wrap:anywhere}
+footer{padding:18px;background:#ffedd4;border-radius:10px}
+@media(max-width:800px){.pair{display:block}section{overflow:auto}strong{font-size:18px}}
+@media print{body{background:white;print-color-adjust:exact}header{background:white;color:black}
+header span,header b{color:#20415a}main{width:100%}#reset{display:none}tr,h2,#chart{break-inside:avoid}
+section{overflow:visible;padding:8px}td,th{font-size:10px}pre{font-size:10px}}
+</style></head><body>
+<header><div><b>⌁ &nbsp; TachyonPulse 0.1.0.dev0</b><span>24 Dec 2026 · 07:40:01 UTC</span></div>
+<h1>Performance report</h1><div>chaotic-samples.txt<span>Python 3.15.3 · generator</span></div></header>
+<main><section class="metrics">
+<div>Samples<strong>13,638</strong></div><div>Distinct stacks<strong>92</strong></div>
+<div>Profile PID<strong>21544</strong></div>
+<div>Capture duration<strong>15 s</strong></div></section>
+<section><h2>Event-loop blockers</h2>
+<p>Task markers or loop heuristics identify candidates. Source-line labels use the local simulator.
+Shares refer to samples and cannot measure milliseconds.</p>
+<table><thead><tr><th>Candidate</th><th>Sampled leaf</th><th>Evidence</th><th>Samples</th><th>Share</th></tr></thead><tbody><tr><td>time.sleep</td><td>target_app.py:block:40</td><td>source line · loop heuristic</td><td>5353</td><td>39.25%</td></tr><tr><td>cpu</td><td>target_app.py:cpu:54</td><td>CPU work · loop heuristic</td><td>2253</td><td>16.52%</td></tr><tr><td>JSONDecoder.raw_decode</td><td>decoder.py:JSONDecoder.raw_decode:374</td><td>JSON decode · loop heuristic</td><td>2016</td><td>14.78%</td></tr><tr><td>cpu.&lt;locals&gt;.&lt;genexpr&gt;</td><td>target_app.py:cpu.&lt;locals&gt;.&lt;genexpr&gt;:54</td><td>CPU work · loop heuristic</td><td>1334</td><td>9.78%</td></tr></tbody></table></section>
+<section><h2>Flamegraph</h2><p>Read from the bottom up. Width shows inclusive share. Click a frame to zoom.</p>
+<button id="reset">Reset zoom</button> <output id="info"></output>
+<div id="chart" data-tree="{&quot;name&quot;:&quot;root&quot;,&quot;value&quot;:13638,&quot;children&quot;:[{&quot;name&quot;:&quot;tid:29236&quot;,&quot;value&quot;:13638,&quot;children&quot;:[{&quot;name&quot;:&quot;target_app.py:&lt;module&gt;:92&quot;,&quot;value&quot;:13638,&quot;children&quot;:[{&quot;name&quot;:&quot;main.py:run:655&quot;,&quot;value&quot;:13638,&quot;children&quot;:[{&quot;name&quot;:&quot;server.py:Server.run:86&quot;,&quot;value&quot;:13638,&quot;children&quot;:[{&quot;name&quot;:&quot;runners.py:run:205&quot;,&quot;value&quot;:13638,&quot;children&quot;:[{&quot;name&quot;:&quot;runners.py:Runner.run:128&quot;,&quot;value&quot;:13638,&quot;children&quot;:[{&quot;name&quot;:&quot;base_events.py:BaseEventLoop.run_until_complete:717&quot;,&quot;value&quot;:13638,&quot;children&quot;:[{&quot;name&quot;:&quot;base_events.py:BaseEventLoop.run_forever:688&quot;,&quot;value&quot;:13638,&quot;children&quot;:[{&quot;name&quot;:&quot;base_events.py:BaseEventLoop._run_once:2079&quot;,&quot;value&quot;:13320,&quot;children&quot;:[{&quot;name&quot;:&quot;events.py:Handle._run:94&quot;,&quot;value&quot;:13314,&quot;children&quot;:[{&quot;name&quot;:&quot;h11_impl.py:RequestResponseCycle.run_asgi:415&quot;,&quot;value&quot;:13088,&quot;children&quot;:[{&quot;name&quot;:&quot;proxy_headers.py:ProxyHeadersMiddleware.__call__:63&quot;,&quot;value&quot;:13087,&quot;children&quot;:[{&quot;name&quot;:&quot;applications.py:FastAPI.__call__:1222&quot;,&quot;value&quot;:13083,&quot;children&quot;:[{&quot;name&quot;:&quot;applications.py:Starlette.__call__:96&quot;,&quot;value&quot;:13079,&quot;children&quot;:[{&quot;name&quot;:&quot;errors.py:ServerErrorMiddleware.__call__:164&quot;,&quot;value&quot;:13078,&quot;children&quot;:[{&quot;name&quot;:&quot;_asgi.py:ExceptionTelemetryMiddleware.__call__:164&quot;,&quot;value&quot;:13078,&quot;children&quot;:[{&quot;name&quot;:&quot;_body_limit.py:AppBodyLimitMiddleware.__call__:80&quot;,&quot;value&quot;:13078,&quot;children&quot;:[{&quot;name&quot;:&quot;exceptions.py:ExceptionMiddleware.__call__:63&quot;,&quot;value&quot;:13078,&quot;children&quot;:[{&quot;name&quot;:&quot;_exception_handler.py:wrap_app_handling_exceptions.&lt;locals&gt;.wrapped_app:42&quot;,&quot;value&quot;:13076,&quot;children&quot;:[{&quot;name&quot;:&quot;asyncexitstack.py:AsyncExitStackMiddleware.__call__:18&quot;,&quot;value&quot;:13075,&quot;children&quot;:[{&quot;name&quot;:&quot;routing.py:Router.__call__:683&quot;,&quot;value&quot;:13074,&quot;children&quot;:[{&quot;name&quot;:&quot;routing.py:APIRouter.app:2965&quot;,&quot;value&quot;:13073,&quot;children&quot;:[{&quot;name&quot;:&quot;routing.py:APIRoute.handle:1381&quot;,&quot;value&quot;:13072,&quot;children&quot;:[{&quot;name&quot;:&quot;routing.py:Route.handle:289&quot;,&quot;value&quot;:13071,&quot;children&quot;:[{&quot;name&quot;:&quot;routing.py:request_response.&lt;locals&gt;.app:179&quot;,&quot;value&quot;:13071,&quot;children&quot;:[{&quot;name&quot;:&quot;_exception_handler.py:wrap_app_handling_exceptions.&lt;locals&gt;.wrapped_app:42&quot;,&quot;value&quot;:13071,&quot;children&quot;:[{&quot;name&quot;:&quot;routing.py:request_response.&lt;locals&gt;.app.&lt;locals&gt;.app:165&quot;,&quot;value&quot;:12240,&quot;children&quot;:[{&quot;name&quot;:&quot;routing.py:get_request_handler.&lt;locals&gt;.app:769&quot;,&quot;value&quot;:12219,&quot;children&quot;:[{&quot;name&quot;:&quot;routing.py:run_endpoint_function:388&quot;,&quot;value&quot;:12218,&quot;children&quot;:[{&quot;name&quot;:&quot;target_app.py:block:40&quot;,&quot;value&quot;:5353,&quot;children&quot;:[]},{&quot;name&quot;:&quot;target_app.py:cpu:54&quot;,&quot;value&quot;:3587,&quot;children&quot;:[{&quot;name&quot;:&quot;target_app.py:cpu.&lt;locals&gt;.&lt;genexpr&gt;:54&quot;,&quot;value&quot;:1334,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;target_app.py:slow_json:47&quot;,&quot;value&quot;:2018,&quot;children&quot;:[{&quot;name&quot;:&quot;__init__.py:loads:371&quot;,&quot;value&quot;:2017,&quot;children&quot;:[{&quot;name&quot;:&quot;decoder.py:JSONDecoder.decode:358&quot;,&quot;value&quot;:2016,&quot;children&quot;:[{&quot;name&quot;:&quot;decoder.py:JSONDecoder.raw_decode:374&quot;,&quot;value&quot;:2016,&quot;children&quot;:[]}]}]}]},{&quot;name&quot;:&quot;target_app.py:thread_work:78&quot;,&quot;value&quot;:912,&quot;children&quot;:[{&quot;name&quot;:&quot;threading.py:Thread.start:1148&quot;,&quot;value&quot;:911,&quot;children&quot;:[{&quot;name&quot;:&quot;threading.py:Event.wait:665&quot;,&quot;value&quot;:911,&quot;children&quot;:[{&quot;name&quot;:&quot;threading.py:Condition.wait:363&quot;,&quot;value&quot;:911,&quot;children&quot;:[]}]}]},{&quot;name&quot;:&quot;threading.py:Thread.start:1133&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;target_app.py:block:37&quot;,&quot;value&quot;:1,&quot;children&quot;:[]},{&quot;name&quot;:&quot;target_app.py:thread_work:80&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;tasks.py:sleep:717&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]}]}]},{&quot;name&quot;:&quot;routing.py:get_request_handler.&lt;locals&gt;.app:805&quot;,&quot;value&quot;:10,&quot;children&quot;:[{&quot;name&quot;:&quot;routing.py:serialize_response:365&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;v2.py:ModelField.validate:182&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]}]},{&quot;name&quot;:&quot;routing.py:get_request_handler.&lt;locals&gt;.app:791&quot;,&quot;value&quot;:5,&quot;children&quot;:[]},{&quot;name&quot;:&quot;contextlib.py:AsyncExitStack.__aenter__:758&quot;,&quot;value&quot;:1,&quot;children&quot;:[]},{&quot;name&quot;:&quot;routing.py:get_request_handler.&lt;locals&gt;.app:535&quot;,&quot;value&quot;:3,&quot;children&quot;:[{&quot;name&quot;:&quot;utils.py:solve_dependencies:690&quot;,&quot;value&quot;:1,&quot;children&quot;:[]},{&quot;name&quot;:&quot;utils.py:solve_dependencies:822&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;responses.py:Response.headers:90&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]}]},{&quot;name&quot;:&quot;routing.py:get_request_handler.&lt;locals&gt;.app:790&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;routing.py:request_response.&lt;locals&gt;.app.&lt;locals&gt;.app:166&quot;,&quot;value&quot;:831,&quot;children&quot;:[{&quot;name&quot;:&quot;responses.py:Response.__call__:171&quot;,&quot;value&quot;:826,&quot;children&quot;:[{&quot;name&quot;:&quot;_exception_handler.py:wrap_app_handling_exceptions.&lt;locals&gt;.wrapped_app.&lt;locals&gt;.sender:39&quot;,&quot;value&quot;:825,&quot;children&quot;:[{&quot;name&quot;:&quot;_exception_handler.py:wrap_app_handling_exceptions.&lt;locals&gt;.wrapped_app.&lt;locals&gt;.sender:39&quot;,&quot;value&quot;:825,&quot;children&quot;:[{&quot;name&quot;:&quot;errors.py:ServerErrorMiddleware.__call__.&lt;locals&gt;._send:161&quot;,&quot;value&quot;:824,&quot;children&quot;:[{&quot;name&quot;:&quot;h11_impl.py:RequestResponseCycle.send:497&quot;,&quot;value&quot;:548,&quot;children&quot;:[{&quot;name&quot;:&quot;proactor_events.py:_ProactorBaseWritePipeTransport.write:369&quot;,&quot;value&quot;:546,&quot;children&quot;:[{&quot;name&quot;:&quot;proactor_events.py:_ProactorBaseWritePipeTransport._loop_writing:406&quot;,&quot;value&quot;:544,&quot;children&quot;:[{&quot;name&quot;:&quot;windows_events.py:IocpProactor.send:536&quot;,&quot;value&quot;:448,&quot;children&quot;:[]},{&quot;name&quot;:&quot;windows_events.py:IocpProactor.send:540&quot;,&quot;value&quot;:96,&quot;children&quot;:[{&quot;name&quot;:&quot;windows_events.py:IocpProactor._register:736&quot;,&quot;value&quot;:91,&quot;children&quot;:[{&quot;name&quot;:&quot;windows_events.py:IocpProactor.finish_socket_func:462&quot;,&quot;value&quot;:91,&quot;children&quot;:[]}]}]}]}]},{&quot;name&quot;:&quot;_connection.py:Connection.send:538&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;_connection.py:Connection.send_with_data_passthrough:571&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;_writers.py:write_any_response:59&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]}]}]},{&quot;name&quot;:&quot;h11_impl.py:RequestResponseCycle.send:484&quot;,&quot;value&quot;:270,&quot;children&quot;:[{&quot;name&quot;:&quot;__init__.py:Logger.info:1528&quot;,&quot;value&quot;:266,&quot;children&quot;:[{&quot;name&quot;:&quot;__init__.py:Logger._log:1673&quot;,&quot;value&quot;:264,&quot;children&quot;:[{&quot;name&quot;:&quot;__init__.py:Logger.handle:1689&quot;,&quot;value&quot;:263,&quot;children&quot;:[{&quot;name&quot;:&quot;__init__.py:Logger.callHandlers:1749&quot;,&quot;value&quot;:263,&quot;children&quot;:[{&quot;name&quot;:&quot;__init__.py:Handler.handle:1030&quot;,&quot;value&quot;:263,&quot;children&quot;:[{&quot;name&quot;:&quot;__init__.py:StreamHandler.emit:1158&quot;,&quot;value&quot;:258,&quot;children&quot;:[{&quot;name&quot;:&quot;__init__.py:StreamHandler.flush:1140&quot;,&quot;value&quot;:258,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;__init__.py:StreamHandler.emit:1154&quot;,&quot;value&quot;:4,&quot;children&quot;:[{&quot;name&quot;:&quot;__init__.py:Handler.format:1002&quot;,&quot;value&quot;:4,&quot;children&quot;:[{&quot;name&quot;:&quot;__init__.py:Formatter.format:715&quot;,&quot;value&quot;:4,&quot;children&quot;:[{&quot;name&quot;:&quot;logging.py:AccessFormatter.formatMessage:106&quot;,&quot;value&quot;:1,&quot;children&quot;:[]},{&quot;name&quot;:&quot;logging.py:AccessFormatter.formatMessage:117&quot;,&quot;value&quot;:2,&quot;children&quot;:[{&quot;name&quot;:&quot;logging.py:ColourizedFormatter.formatMessage:65&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]}]}]}]},{&quot;name&quot;:&quot;__init__.py:StreamHandler.emit:1157&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]}]}]}]}]},{&quot;name&quot;:&quot;utils.py:get_client_addr:54&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;h11_impl.py:RequestResponseCycle.send:496&quot;,&quot;value&quot;:4,&quot;children&quot;:[{&quot;name&quot;:&quot;_events.py:_ResponseBase.__init__:151&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;_headers.py:normalize_and_validate:173&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]}]},{&quot;name&quot;:&quot;h11_impl.py:RequestResponseCycle.send:495&quot;,&quot;value&quot;:2,&quot;children&quot;:[{&quot;name&quot;:&quot;__init__.py:Logger.info:1528&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;__init__.py:Logger._log:1673&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;__init__.py:Logger.handle:1689&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;__init__.py:Logger.callHandlers:1749&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;__init__.py:Handler.handle:1030&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;__init__.py:StreamHandler.emit:1158&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;__init__.py:StreamHandler.flush:1140&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]}]}]}]}]}]},{&quot;name&quot;:&quot;_events.py:_ResponseBase.__init__:151&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;_headers.py:normalize_and_validate:171&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]}]}]}]}]}]},{&quot;name&quot;:&quot;responses.py:Response.__call__:172&quot;,&quot;value&quot;:4,&quot;children&quot;:[{&quot;name&quot;:&quot;_exception_handler.py:wrap_app_handling_exceptions.&lt;locals&gt;.wrapped_app.&lt;locals&gt;.sender:39&quot;,&quot;value&quot;:4,&quot;children&quot;:[{&quot;name&quot;:&quot;_exception_handler.py:wrap_app_handling_exceptions.&lt;locals&gt;.wrapped_app.&lt;locals&gt;.sender:39&quot;,&quot;value&quot;:4,&quot;children&quot;:[{&quot;name&quot;:&quot;errors.py:ServerErrorMiddleware.__call__.&lt;locals&gt;._send:161&quot;,&quot;value&quot;:4,&quot;children&quot;:[{&quot;name&quot;:&quot;h11_impl.py:RequestResponseCycle.send:509&quot;,&quot;value&quot;:2,&quot;children&quot;:[{&quot;name&quot;:&quot;proactor_events.py:_ProactorBaseWritePipeTransport.write:369&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;proactor_events.py:_ProactorBaseWritePipeTransport._loop_writing:413&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;base_events.py:BaseEventLoop.call_soon:842&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;base_events.py:BaseEventLoop._call_soon:858&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]}]}]}]},{&quot;name&quot;:&quot;h11_impl.py:RequestResponseCycle.send:527&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;_connection.py:Connection.send:538&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]},{&quot;name&quot;:&quot;_asgi.py:NativeTelemetry.enabled:194&quot;,&quot;value&quot;:2,&quot;children&quot;:[]},{&quot;name&quot;:&quot;_asgi.py:NativeTelemetry.enabled:208&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;applications.py:FastAPI.__call__:1220&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;_asgi.py:NativeTelemetry.enabled:194&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;proxy_headers.py:ProxyHeadersMiddleware.__call__:28&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]}]},{&quot;name&quot;:&quot;proactor_events.py:_ProactorReadPipeTransport._loop_reading:313&quot;,&quot;value&quot;:139,&quot;children&quot;:[{&quot;name&quot;:&quot;windows_events.py:IocpProactor.recv_into:496&quot;,&quot;value&quot;:139,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;proactor_events.py:_ProactorBaseWritePipeTransport._loop_writing:406&quot;,&quot;value&quot;:54,&quot;children&quot;:[{&quot;name&quot;:&quot;windows_events.py:IocpProactor.send:536&quot;,&quot;value&quot;:53,&quot;children&quot;:[]},{&quot;name&quot;:&quot;windows_events.py:IocpProactor.send:540&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;windows_events.py:IocpProactor._poll:781&quot;,&quot;value&quot;:5,&quot;children&quot;:[]},{&quot;name&quot;:&quot;proactor_events.py:_ProactorReadPipeTransport._loop_reading:332&quot;,&quot;value&quot;:21,&quot;children&quot;:[{&quot;name&quot;:&quot;proactor_events.py:_ProactorReadPipeTransport._data_received:281&quot;,&quot;value&quot;:20,&quot;children&quot;:[{&quot;name&quot;:&quot;h11_impl.py:H11Protocol.data_received:182&quot;,&quot;value&quot;:17,&quot;children&quot;:[{&quot;name&quot;:&quot;h11_impl.py:H11Protocol.handle_events:262&quot;,&quot;value&quot;:4,&quot;children&quot;:[{&quot;name&quot;:&quot;base_events.py:BaseEventLoop.create_task:480&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;h11_impl.py:H11Protocol.handle_events:187&quot;,&quot;value&quot;:8,&quot;children&quot;:[{&quot;name&quot;:&quot;_connection.py:Connection.next_event:481&quot;,&quot;value&quot;:5,&quot;children&quot;:[{&quot;name&quot;:&quot;_connection.py:Connection._extract_next_receive_event:423&quot;,&quot;value&quot;:4,&quot;children&quot;:[{&quot;name&quot;:&quot;_readers.py:maybe_read_from_IDLE_client:76&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;_receivebuffer.py:ReceiveBuffer.maybe_extract_lines:126&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;_readers.py:maybe_read_from_IDLE_client:83&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;_util.py:validate:92&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;_readers.py:maybe_read_from_IDLE_client:86&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;_connection.py:Connection._extract_next_receive_event:436&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;_connection.py:Connection.next_event:483&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;h11_impl.py:H11Protocol.handle_events:205&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;&lt;frozen abc&gt;:ABCMeta.__instancecheck__:119&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;h11_impl.py:H11Protocol.handle_events:207&quot;,&quot;value&quot;:1,&quot;children&quot;:[]},{&quot;name&quot;:&quot;h11_impl.py:H11Protocol.handle_events:243&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;h11_impl.py:H11Protocol.data_received:179&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;h11_impl.py:H11Protocol._unset_keepalive_if_required:143&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;events.py:TimerHandle.cancel:192&quot;,&quot;value&quot;:1,&quot;children&quot;:[{&quot;name&quot;:&quot;base_events.py:BaseEventLoop._timer_handle_cancelled:1994&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]}]}]}]},{&quot;name&quot;:&quot;proactor_events.py:_ProactorReadPipeTransport._data_received:270&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]}]},{&quot;name&quot;:&quot;windows_events.py:IocpProactor.select:445&quot;,&quot;value&quot;:2,&quot;children&quot;:[{&quot;name&quot;:&quot;windows_events.py:IocpProactor._poll:781&quot;,&quot;value&quot;:1,&quot;children&quot;:[]},{&quot;name&quot;:&quot;windows_events.py:IocpProactor._poll:804&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]}]},{&quot;name&quot;:&quot;base_events.py:BaseEventLoop._run_once:2038&quot;,&quot;value&quot;:318,&quot;children&quot;:[{&quot;name&quot;:&quot;windows_events.py:IocpProactor.select:445&quot;,&quot;value&quot;:317,&quot;children&quot;:[{&quot;name&quot;:&quot;windows_events.py:IocpProactor._poll:781&quot;,&quot;value&quot;:253,&quot;children&quot;:[]},{&quot;name&quot;:&quot;windows_events.py:IocpProactor._poll:810&quot;,&quot;value&quot;:60,&quot;children&quot;:[{&quot;name&quot;:&quot;windows_events.py:IocpProactor.finish_socket_func:462&quot;,&quot;value&quot;:60,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;windows_events.py:IocpProactor._poll:815&quot;,&quot;value&quot;:2,&quot;children&quot;:[{&quot;name&quot;:&quot;windows_events.py:_OverlappedFuture.set_result:92&quot;,&quot;value&quot;:2,&quot;children&quot;:[]}]},{&quot;name&quot;:&quot;windows_events.py:IocpProactor._poll:808&quot;,&quot;value&quot;:1,&quot;children&quot;:[]}]}]}]}]}]}]}]}]}]}]}]}"></div></section>
+<div class="pair"><section><h2>Self · top frames</h2><table><thead><tr><th>Frame</th><th>Samples</th><th>Share</th></tr></thead><tbody><tr><td>target_app.py:block:40</td><td>5,353</td><td>39.25%</td></tr><tr><td>target_app.py:cpu:54</td><td>2,253</td><td>16.52%</td></tr><tr><td>decoder.py:JSONDecoder.raw_decode:374</td><td>2,016</td><td>14.78%</td></tr><tr><td>target_app.py:cpu.&lt;locals&gt;.&lt;genexpr&gt;:54</td><td>1,334</td><td>9.78%</td></tr><tr><td>threading.py:Condition.wait:363</td><td>911</td><td>6.68%</td></tr><tr><td>windows_events.py:IocpProactor.send:536</td><td>501</td><td>3.67%</td></tr><tr><td>routing.py:run_endpoint_function:388</td><td>346</td><td>2.54%</td></tr><tr><td>__init__.py:StreamHandler.flush:1140</td><td>259</td><td>1.90%</td></tr><tr><td>windows_events.py:IocpProactor._poll:781</td><td>259</td><td>1.90%</td></tr><tr><td>windows_events.py:IocpProactor.finish_socket_func:462</td><td>151</td><td>1.11%</td></tr></tbody></table></section>
+<section><h2>Inclusive · top frames</h2><table><thead><tr><th>Frame</th><th>Samples</th><th>Share</th></tr></thead><tbody><tr><td>main.py:run:655</td><td>13,638</td><td>100.00%</td></tr><tr><td>base_events.py:BaseEventLoop.run_forever:688</td><td>13,638</td><td>100.00%</td></tr><tr><td>base_events.py:BaseEventLoop.run_until_complete:717</td><td>13,638</td><td>100.00%</td></tr><tr><td>runners.py:Runner.run:128</td><td>13,638</td><td>100.00%</td></tr><tr><td>runners.py:run:205</td><td>13,638</td><td>100.00%</td></tr><tr><td>server.py:Server.run:86</td><td>13,638</td><td>100.00%</td></tr><tr><td>target_app.py:&lt;module&gt;:92</td><td>13,638</td><td>100.00%</td></tr><tr><td>base_events.py:BaseEventLoop._run_once:2079</td><td>13,320</td><td>97.67%</td></tr><tr><td>events.py:Handle._run:94</td><td>13,314</td><td>97.62%</td></tr><tr><td>h11_impl.py:RequestResponseCycle.run_asgi:415</td><td>13,088</td><td>95.97%</td></tr></tbody></table></section></div>
+
+<section><h2>Snapshot · hung-sample.txt</h2><p>Separate attachment. It may describe a different process from the profile.</p><pre>{
+  &quot;timestamp&quot;: &quot;2026-12-23T18:12:08.418200+00:00&quot;,
+  &quot;pid&quot;: 17484,
+  &quot;health_url&quot;: &quot;http://127.0.0.1:8003/health&quot;,
+  &quot;failure_type&quot;: &quot;timeout&quot;,
+  &quot;failure_count&quot;: 2,
+  &quot;response_ms&quot;: [
+    18.61,
+    5.72,
+    5.51,
+    14.04,
+    12.23,
+    4.77,
+    11.22,
+    7.04,
+    2005.32,
+    2010.87
+  ],
+  &quot;python_version&quot;: &quot;3.15.3&quot;,
+  &quot;commands&quot;: [
+    [
+      &quot;.venv/Scripts/python.exe&quot;,
+      &quot;-m&quot;,
+      &quot;profiling.sampling&quot;,
+      &quot;dump&quot;,
+      &quot;--all-threads&quot;,
+      &quot;17484&quot;
+    ],
+    [
+      &quot;.venv/Scripts/python.exe&quot;,
+      &quot;-m&quot;,
+      &quot;profiling.sampling&quot;,
+      &quot;dump&quot;,
+      &quot;--async-aware&quot;,
+      &quot;--async-mode&quot;,
+      &quot;all&quot;,
+      &quot;17484&quot;
+    ]
+  ],
+  &quot;exit_codes&quot;: [
+    0,
+    0
+  ],
+  &quot;dump_exit_code&quot;: 0,
+  &quot;status&quot;: &quot;saved&quot;,
+  &quot;finished&quot;: &quot;2026-12-23T18:12:09.769848+00:00&quot;
+}
+</pre><pre>=== --all-threads ===
+Stack dump for PID 17484, thread 10384 (main thread, idle; most recent call last):
+
+  File &quot;simulator\hang_app.py&quot;, line 57, in &lt;module&gt;
+
+    uvicorn.run(app, host=&quot;127.0.0.1&quot;, port=8003)
+
+  File &quot;.venv\Lib\site-packages\uvicorn\main.py&quot;, line 655, in run
+
+    server.run()
+
+  File &quot;.venv\Lib\site-packages\uvicorn\server.py&quot;, line 86, in Server.run
+
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+
+  File &quot;&lt;USER_HOME&gt;\AppData\Local\Programs\Python\Python315\Lib\asyncio\runners.py&quot;, line 205, in run
+
+    return runner.run(main)
+
+  File &quot;&lt;USER_HOME&gt;\AppData\Local\Programs\Python\Python315\Lib\asyncio\runners.py&quot;, line 128, in Runner.run
+
+    return self._loop.run_until_complete(task)
+
+  File &quot;&lt;USER_HOME&gt;\AppData\Local\Programs\Python\Python315\Lib\asyncio\base_events.py&quot;, line 717, in BaseEventLoop.run_until_complete
+
+    self.run_forever()
+
+  File &quot;&lt;USER_HOME&gt;\AppData\Local\Programs\Python\Python315\Lib\asyncio\base_events.py&quot;, line 688, in BaseEventLoop.run_forever
+
+    self._run_once()
+
+  File &quot;&lt;USER_HOME&gt;\AppData\Local\Programs\Python\Python315\Lib\asyncio\base_events.py&quot;, line 2079, in BaseEventLoop._run_once
+
+    handle._run()
+
+  File &quot;&lt;USER_HOME&gt;\AppData\Local\Programs\Python\Python315\Lib\asyncio\events.py&quot;, line 94, in Handle._run
+
+    self._context.run(self._callback, *self._args)
+
+  File &quot;.venv\Lib\site-packages\uvicorn\protocols\http\h11_impl.py&quot;, line 415, in RequestResponseCycle.run_asgi
+
+    result = await app(  # type: ignore[func-returns-value]
+
+  File &quot;.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py&quot;, line 63, in ProxyHeadersMiddleware.__call__
+
+    return await self.app(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\fastapi\applications.py&quot;, line 1222, in FastAPI.__call__
+
+    await super().__call__(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\starlette\applications.py&quot;, line 96, in Starlette.__call__
+
+    await self.middleware_stack(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\starlette\middleware\errors.py&quot;, line 164, in ServerErrorMiddleware.__call__
+
+    await self.app(scope, receive, _send)
+
+  File &quot;.venv\Lib\site-packages\fastapi\telemetry\_asgi.py&quot;, line 164, in ExceptionTelemetryMiddleware.__call__
+
+    await self.app(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\fastapi\_body_limit.py&quot;, line 80, in AppBodyLimitMiddleware.__call__
+
+    await self.app(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\starlette\middleware\exceptions.py&quot;, line 63, in ExceptionMiddleware.__call__
+
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\starlette\_exception_handler.py&quot;, line 42, in wrap_app_handling_exceptions.&lt;locals&gt;.wrapped_app
+
+    await app(scope, receive, sender)
+
+  File &quot;.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py&quot;, line 18, in AsyncExitStackMiddleware.__call__
+
+    await self.app(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\starlette\routing.py&quot;, line 683, in Router.__call__
+
+    await self.middleware_stack(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\fastapi\routing.py&quot;, line 2965, in APIRouter.app
+
+    await route.handle(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\fastapi\routing.py&quot;, line 1381, in APIRoute.handle
+
+    await super().handle(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\starlette\routing.py&quot;, line 289, in Route.handle
+
+    await self.app(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\fastapi\routing.py&quot;, line 179, in request_response.&lt;locals&gt;.app
+
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\starlette\_exception_handler.py&quot;, line 42, in wrap_app_handling_exceptions.&lt;locals&gt;.wrapped_app
+
+    await app(scope, receive, sender)
+
+  File &quot;.venv\Lib\site-packages\fastapi\routing.py&quot;, line 165, in request_response.&lt;locals&gt;.app.&lt;locals&gt;.app
+
+    response = await f(request)
+
+  File &quot;.venv\Lib\site-packages\fastapi\routing.py&quot;, line 769, in get_request_handler.&lt;locals&gt;.app
+
+    raw_response = await run_endpoint_function(
+
+  File &quot;.venv\Lib\site-packages\fastapi\routing.py&quot;, line 388, in run_endpoint_function
+
+    return await dependant.call(**values)
+
+  File &quot;simulator\hang_app.py&quot;, line 37, in freeze
+
+    time.sleep(25)
+=== --async-aware --async-mode all ===
+Stack dump for PID 17484, thread 10384 (task 2851889189648; most recent call last):
+
+  File &quot;&lt;task&gt;&quot;, in Task-1
+
+  File &quot;.venv\Lib\site-packages\uvicorn\server.py&quot;, line 90, in Server.serve
+
+    await self._serve(sockets)
+
+  File &quot;.venv\Lib\site-packages\uvicorn\server.py&quot;, line 107, in Server._serve
+
+    await self.main_loop()
+
+  File &quot;.venv\Lib\site-packages\uvicorn\server.py&quot;, line 248, in Server.main_loop
+
+    await asyncio.sleep(0.1)
+
+  File &quot;&lt;USER_HOME&gt;\AppData\Local\Programs\Python\Python315\Lib\asyncio\tasks.py&quot;, line 732, in sleep
+
+    return await future
+Stack dump, thread 10384 (task 2851889193968; most recent call last):
+
+  File &quot;&lt;task&gt;&quot;, in Task-2
+
+  File &quot;.venv\Lib\site-packages\uvicorn\lifespan\on.py&quot;, line 86, in LifespanOn.main
+
+    await app(scope, self.receive, self.send)
+
+  File &quot;.venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py&quot;, line 30, in ProxyHeadersMiddleware.__call__
+
+    return await self.app(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\fastapi\applications.py&quot;, line 1209, in FastAPI.__call__
+
+    await lifespan(
+
+  File &quot;.venv\Lib\site-packages\fastapi\telemetry\_runtime.py&quot;, line 252, in lifespan
+
+    await app(scope, wrapped_receive, wrapped_send)
+
+  File &quot;.venv\Lib\site-packages\starlette\applications.py&quot;, line 96, in Starlette.__call__
+
+    await self.middleware_stack(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\starlette\middleware\errors.py&quot;, line 151, in ServerErrorMiddleware.__call__
+
+    await self.app(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\fastapi\telemetry\_asgi.py&quot;, line 164, in ExceptionTelemetryMiddleware.__call__
+
+    await self.app(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\fastapi\_body_limit.py&quot;, line 80, in AppBodyLimitMiddleware.__call__
+
+    await self.app(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\starlette\middleware\exceptions.py&quot;, line 49, in ExceptionMiddleware.__call__
+
+    await self.app(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py&quot;, line 18, in AsyncExitStackMiddleware.__call__
+
+    await self.app(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\starlette\routing.py&quot;, line 683, in Router.__call__
+
+    await self.middleware_stack(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\fastapi\routing.py&quot;, line 2952, in APIRouter.app
+
+    await self.lifespan(scope, receive, send)
+
+  File &quot;.venv\Lib\site-packages\starlette\routing.py&quot;, line 668, in Router.lifespan
+
+    await receive()
+
+  File &quot;.venv\Lib\site-packages\fastapi\telemetry\_runtime.py&quot;, line 228, in lifespan.&lt;locals&gt;.wrapped_receive
+
+    message = await receive()
+
+  File &quot;.venv\Lib\site-packages\uvicorn\lifespan\on.py&quot;, line 137, in LifespanOn.receive
+
+    return await self.receive_queue.get()
+
+  File &quot;&lt;USER_HOME&gt;\AppData\Local\Programs\Python\Python315\Lib\asyncio\queues.py&quot;, line 186, in Queue.get
+
+    await getter
+Stack dump, thread 10384 (task 2851891451280; most recent call last):
+
+  File &quot;&lt;task&gt;&quot;, in Task-19
+
+  File &quot;&lt;USER_HOME&gt;\AppData\Local\Programs\Python\Python315\Lib\asyncio\windows_events.py&quot;, line 567, in IocpProactor.accept.&lt;locals&gt;.accept_coro
+
+    await future
+Stack dump, thread 10384 (task 2851891450320; most recent call last):
+
+  File &quot;&lt;task&gt;&quot;, in Task-20
+
+  File &quot;.venv\Lib\site-packages\uvicorn\protocols\http\h11_impl.py&quot;, line 415, in RequestResponseCycle.run_asgi
+
+    result = await app(  # type: ignore[func-returns-value]
+</pre></section>
+<section><h2>Method and limits</h2>
+<p>Sampling is statistical. Short calls can be missed. A wide frame may be waiting or doing CPU work.
+Self counts the last frame. Inclusive counts each distinct frame once per stack. Shares below 30 samples are particularly uncertain.</p>
+<p>Unknown fields were absent from the profile. The chart and rankings describe the input profile.
+Comparison normalizes each run separately. Capture gaps and a shared machine can affect results.</p></section>
+<footer>Private diagnostic data · Reports and snapshots can reveal internal code structure, paths and function names. Review before sharing.</footer>
+</main><script>
+const chart=document.querySelector('#chart'), info=document.querySelector('#info');
+const root=JSON.parse(chart.dataset.tree);
+function render(top){
+  chart.replaceChildren();
+  let levels=0;
+  function draw(node,start,level){
+    levels=Math.max(levels,level+1);
+    const label=node.name+' · '+node.value+' samples · '+(100*node.value/root.value).toFixed(2)+'%';
+    const bar=document.createElement('button');
+    bar.textContent=node.name;
+    bar.title=label;
+    Object.assign(bar.style,{left:100*start/top.value+'%',bottom:21*level+'px',
+      width:100*node.value/top.value+'%',background:node.children.length ?
+      ['#9dc9ed','#8bd5c4','#b8dcec'][level%3] : '#ffae81'});
+    bar.onclick=()=>render(node);
+    bar.onfocus=bar.onmouseenter=()=>{info.textContent=label};
+    chart.append(bar);
+    for(const child of node.children){draw(child,start,level+1);start+=child.value}
+  }
+  draw(top,0,0);
+  chart.style.height=21*levels+'px';
+  info.textContent=top.name+' · '+top.value+' samples';
+}
+document.querySelector('#reset').onclick=()=>render(root);
+render(root);
+</script></body></html>
