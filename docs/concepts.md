@@ -1,4 +1,6 @@
-# TachyonPulse review questions
+# TachyonPulse review questions · working draft
+
+These are rehearsal notes to check and rewrite in my own words. The [review evidence](final-review.md) separates observed results from project goals.
 
 ## Why does sampling usually cost less than tracing?
 
@@ -11,6 +13,16 @@ The event loop schedules many coroutines on one thread. When a handler calls tim
 ## How does an external profiler see a running stack?
 
 Python's sampling profiler reads the running interpreter's memory and reconstructs the chain of active calls. By default execution continues during that read. The stack can change partway through, so some reads may fail or be inconsistent. The optional blocking mode trades a pause for consistency.
+
+On Windows the [Python profiler manual](https://docs.python.org/3.15/library/profiling.sampling.html) specifies Administrator rights or SeDebugPrivilege. This project checks for Administrator rights. Saved evidence, reports and automated tests work without attaching to a service.
+
+## What are frame pointers?
+
+A native function can keep a stable reference to its stack frame. A profiler can follow the saved links back through callers. [PEP 831](https://peps.python.org/pep-0831/) and the [Python 3.15 release notes](https://docs.python.org/3.15/whatsnew/3.15.html#pep-831-frame-pointers-everywhere) describe the default on supported builds. Native libraries can break that chain. The flags used by every library on this laptop are (unverified). Our code delegates Python stack reading to the official profiler.
+
+## How much does sampling cost?
+
+In the [live experiment](week3-live-notes.md), throughput fell 2.76%. The [formal audit](mid-review.md) had 3.50% variation between unprofiled controls. Neither establishes the under-2% target. A lower sample rate can miss short calls and repeated attachment adds gaps.
 
 ## How do I read a flamegraph?
 
@@ -43,6 +55,14 @@ The short view makes a sudden change easy to spot. The rolling view adds stack c
 ## Why check the WebSocket Origin?
 
 A page from another website can try to open a socket to a local server. The backend checks the browser's Origin against the dashboard addresses before starting a sampler. A program outside the browser can supply its own Origin, so this check cannot authenticate local programs. See the [OWASP WebSocket guidance](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html#origin-header-validation).
+
+## When does an alert fire?
+
+The [alert tests](../tests/test_alerts.py) follow each candidate path separately. Two consecutive windows at or above 20% activate the default rule. Three quiet windows clear it. The percentage counts sampled stacks, so it cannot tell me how long a particular request waited.
+
+## How do search and export handle the same data?
+
+The [filter tests](../dashboard/src/lib/filterTree.test.js) check that matching a parent and its child counts a stack once. Highlight keeps context and Filter keeps matching paths. Export includes the entire selected capture or current live window. The [report tests](../tests/test_report.py) check that hostile frame names stay text in the offline document.
 
 ## How can a frozen application still produce a snapshot?
 
