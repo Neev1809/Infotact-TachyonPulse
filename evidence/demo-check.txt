@@ -1,0 +1,16 @@
+2026-12-24 | Windows Administrator PowerShell | operator and log observations
+Interactive start: target 29664, backend 24652, Vite 32676. Verified dashboard
+exports during this run. Console input failed before the optional watchdog.
+Closing the supervisor left children alive. The first retry refused busy port 8000.
+After adding parent, command and working-directory checks, ran
+./scripts/demo.ps1 -Automatic -RestartDemo 34544
+Supervisor 30448, target 17200, backend 3332, dashboard 3532, hang app 22704.
+Selected UTC watchdog events during /freeze
+07:51:18.531693 timeout failure 2 of 2
+07:51:19.985286 hung-22704-20261224T075118531834Z saved
+07:51:37.727200 recovered and re-armed
+Final supervisor output
+Checked 17 owned processes. Remaining PIDs []
+Separate psutil check found no recorded launcher or server PIDs from either
+run and no listening sockets on 8000, 8003, 8100 or 5173.
+Timed cleanup verified. Interactive keypress cleanup remains unconfirmed.
