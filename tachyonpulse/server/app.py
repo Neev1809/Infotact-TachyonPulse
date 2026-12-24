@@ -11,12 +11,15 @@ import psutil
 from anyio import CancelScope
 from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel, ConfigDict, Field
 
 from tachyonpulse.diff.engine import diff_profiles
 from tachyonpulse.blocker.detector import find_blockers
 from tachyonpulse.flamegraph import folded_to_tree, read_folded
 from tachyonpulse.server.live import Sessions
 from tachyonpulse.watchdog import NAME
+from tachyonpulse.report import build_report
 
 EVIDENCE = Path(__file__).resolve().parents[2] / "evidence"
 SNAPSHOTS = EVIDENCE.parent / "snapshots"
@@ -27,7 +30,7 @@ app.state.allow_missing_origin = os.getenv("TACHYON_ALLOW_MISSING_ORIGIN") == "1
 app.add_middleware(
     CORSMiddleware,
     allow_origins=app.state.origins,
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST"],
 )
 
 
@@ -68,6 +71,42 @@ def flamegraph(file: str):
 @app.get("/api/blockers")
 def blockers(file: str):
     return find_blockers(profile(file))
+
+
+class ReportInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    file: str | None = Field(None, max_length=255)
+    compare: str | None = Field(None, max_length=255)
+    rows: list[str] | None = Field(None, min_length=1, max_length=10000)
+    pid: int | None = Field(None, ge=1, le=0xFFFFFFFF)
+    seconds: int | None = Field(None, ge=1, le=120)
+    rolling: bool = False
+
+
+@app.post("/api/report")
+def report(data: ReportInput, request: Request):
+    origin = request.headers.get("origin")
+    if origin and origin not in app.state.origins:
+        raise HTTPException(403, "Untrusted origin.")
+    if data.file is not None and data.rows is None:
+        source = profile(data.file)
+        comparison = profile(data.compare) if data.compare is not None else None
+        title = data.file + (f" → {data.compare}" if comparison else "")
+        html = build_report(source, compare=comparison, title=title)
+    elif data.rows and data.file is None and data.compare is None and data.pid and data.seconds:
+        if (sum(map(len, data.rows)) > 4_000_000 or
+                any(row.count(";") > 200 or "\n" in row or "\r" in row or
+                    not re.fullmatch(r".+ [1-9][0-9]{0,10}", row) for row in data.rows)):
+            raise HTTPException(422, "Invalid or oversized live capture.")
+        try:
+            html = build_report(data.rows, pid=data.pid, title="Live profile",
+                                duration=f"{data.seconds} s " + ("history" if data.rolling else "window"))
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+    else:
+        raise HTTPException(422, "Select a saved file or supply a live window.")
+    return HTMLResponse(html, headers={"Content-Disposition": 'attachment; filename="tachyonpulse.html"',
+                                       "Cache-Control": "no-store"})
 
 
 @app.get("/api/diff")

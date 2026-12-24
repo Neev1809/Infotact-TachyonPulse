@@ -39,6 +39,20 @@ def test_files_and_cors(client):
     assert response.json() == ["example.folded"]
 
 
+def test_report_download(client):
+    for payload in [{"file": "example.folded"},
+                    {"file": "example.folded", "compare": "example.folded"},
+                    {"rows": ["worker;hello 2"], "pid": 123, "seconds": 2}]:
+        response = client.post("/api/report", json=payload)
+        assert response.status_code == 200
+        assert "attachment" in response.headers["content-disposition"]
+        assert "Flamegraph" in response.text
+    for payload in [{"file": "../secret"}, {"file": "example.folded", "compare": "a/b"},
+                    {"rows": ["invalid"], "pid": 1, "seconds": 2},
+                    {"snapshot": "snapshots/raw.txt"}]:
+        assert client.post("/api/report", json=payload).status_code in (400, 422)
+
+
 def test_tree_and_blocker_share_denominator(client):
     params = {"file": "example.folded"}
     assert client.get("/api/flamegraph", params=params).json()["value"] == 10

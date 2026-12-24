@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import SearchGraph from './SearchGraph'
+import ExportReport from './ExportReport'
 import { useSearch } from '../lib/settings'
 
 export default function Live({ request, failure }) {
@@ -53,7 +54,7 @@ export default function Live({ request, failure }) {
         const data = JSON.parse(event.data)
         if (data.type === 'snapshot') {
           retries = 0
-          setLatest(data)
+          setLatest({ ...data, pid: Number(target) })
           setStatus('Live')
         } else if (data.type === 'status') {
           if (data.interval) setSettings(data)
@@ -145,6 +146,8 @@ export default function Live({ request, failure }) {
       </button>
       {view && <span>{paused && 'Paused · '}Updated {age} {age === 1 ? 'second' : 'seconds'} ago · {view.tree.value.toLocaleString()} samples · #{snapshot.seq}</span>}
       {snapshot?.rejected_rows > 0 && <span role="alert">{snapshot.rejected_rows} invalid rows skipped in latest window</span>}
+      {view && <ExportReport tree={view.tree} pid={snapshot.pid} rolling={rolling}
+        seconds={rolling ? view.seconds : snapshot.window_seconds} />}
     </div>
     {view && <div className="layout">
       <section aria-label="Live chart">

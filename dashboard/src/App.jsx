@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import SearchGraph from './components/SearchGraph'
+import ExportReport from './components/ExportReport'
 import { parameter, saveSettings, useSearch } from './lib/settings'
 
 import Compare from './components/Compare'
@@ -88,6 +89,7 @@ export default function App() {
             onChange={e => choose(e.target.value)}>
             {files.map(name => <option key={name}>{name}</option>)}
           </select>
+          {tree && <ExportReport file={file} />}
         </div>
       </div>
       {error ? <section role="alert">{error}</section> : !tree ?

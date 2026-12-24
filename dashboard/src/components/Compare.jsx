@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import SearchGraph from './SearchGraph'
+import ExportReport from './ExportReport'
 import { useFile, useSearch } from '../lib/settings'
 
 export default function Compare({ files, request, failure }) {
@@ -44,6 +45,7 @@ export default function Compare({ files, request, failure }) {
       <div className="controls">
         {selector('Before', before, setBefore)}
         {selector('After', after, setAfter)}
+        {data && <ExportReport file={before} compare={after} />}
       </div>
     </div>
     {error ? <section role="alert">{error}</section> :
