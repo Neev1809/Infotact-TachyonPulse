@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import SearchGraph from './SearchGraph'
+import { useFile, useSearch } from '../lib/settings'
 
 export default function Compare({ files, request, failure }) {
-  const [before, setBefore] = useState(files.includes('demo-before.txt') ? 'demo-before.txt' : files[0])
-  const [after, setAfter] = useState(files.includes('demo-after.txt') ? 'demo-after.txt' : files[1] ?? files[0])
+  const [before, setBefore] = useFile('before', files.includes('demo-before.txt') ? 'demo-before.txt' : files[0], files)
+  const [after, setAfter] = useFile('after', files.includes('demo-after.txt') ? 'demo-after.txt' : files[1] ?? files[0], files)
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useSearch()
   const [inclusive, setInclusive] = useState(false)
 
   useEffect(() => {

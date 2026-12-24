@@ -1,15 +1,42 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { parameter, saveSettings } from '../lib/settings'
 import FlameGraph from './FlameGraph'
 import { filterTree } from '../lib/filterTree'
 
 export default function SearchGraph({ tree, search, setSearch, path }) {
-  const [options, setOptions] = useState({})
+  const input = useRef(null)
+  const [options, setOptions] = useState(() => ({
+    regex: parameter('regex') === '1', sensitive: parameter('case') === '1',
+    filter: parameter('filter') === '1',
+    minimum: Math.min(100, Math.max(0, Number(parameter('min')) || 0)) || ''
+  }))
+  useEffect(() => {
+    saveSettings({ q: search, regex: Number(!!options.regex), case: Number(!!options.sensitive),
+      filter: Number(!!options.filter), min: options.minimum })
+  }, [search, options])
+  useEffect(() => {
+    function shortcut(e) {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return
+      const editing = e.target.matches('input,select,textarea') || e.target.isContentEditable
+      if (editing && e.target !== input.current) return
+      if (e.key === '/' && !editing) {
+        e.preventDefault()
+        input.current.focus()
+      } else if (e.key === 'Escape') {
+        e.preventDefault()
+        setSearch('')
+        setOptions({})
+      }
+    }
+    document.addEventListener('keydown', shortcut)
+    return () => document.removeEventListener('keydown', shortcut)
+  }, [setSearch])
   function change(key, value) {
     setOptions(old => ({ ...old, [key]: value }))
   }
   const result = useMemo(() => filterTree(tree, { ...options, query: search }), [tree, options, search])
   return <>
-    <input type="search" placeholder="Search frames…" aria-label="Search frames"
+    <input ref={input} type="search" placeholder="Search frames…  / to focus · Esc to clear" aria-label="Search frames"
       value={search} onChange={e => setSearch(e.target.value)} />
     <div className="filters">
       <select aria-label="Search mode" value={options.filter ? 'Filter' : 'Highlight'}

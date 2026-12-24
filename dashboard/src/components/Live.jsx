@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import SearchGraph from './SearchGraph'
+import { useSearch } from '../lib/settings'
 
 export default function Live({ request, failure }) {
   const [processes, setProcesses] = useState([])
@@ -14,7 +15,7 @@ export default function Live({ request, failure }) {
   const [paused, setPaused] = useState(null)
   const [rolling, setRolling] = useState(false)
   const [settings, setSettings] = useState({ interval: 2, rolling: 30 })
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useSearch()
   const [now, setNow] = useState(Date.now)
 
   useEffect(() => {
@@ -86,7 +87,6 @@ export default function Live({ request, failure }) {
     setStatus('Connecting…')
     setLatest(null)
     setPaused(null)
-    setSearch('')
     setTarget(pid)
   }
 

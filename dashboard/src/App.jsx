@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import SearchGraph from './components/SearchGraph'
+import { parameter, saveSettings, useSearch } from './lib/settings'
 
 import Compare from './components/Compare'
 import Live from './components/Live'
@@ -16,12 +17,13 @@ function failure(error) {
 }
 
 export default function App() {
-  const [mode, setMode] = useState('Single profile')
+  const [mode, setMode] = useState(() => ['Compare','Live','Snapshots'].includes(parameter('mode')) ? parameter('mode') : 'Single profile')
   const [files, setFiles] = useState([])
   const [file, setFile] = useState('')
   const [tree, setTree] = useState(null)
   const [error, setError] = useState('')
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useSearch()
+  useEffect(() => { saveSettings({ mode, file: file || parameter('file') }) }, [mode, file])
   const [hits, setHits] = useState([])
   const [active, setActive] = useState(null)
   const [refresh, setRefresh] = useState(0)
@@ -32,7 +34,7 @@ export default function App() {
       if (controller.signal.aborted) return
       setFiles(names)
       if (!names.length) setError('Files have no samples. No folded profiles in evidence. Capture with --format collapsed.')
-      setFile(names[0] ?? '')
+      setFile(names.includes(parameter('file')) ? parameter('file') : names[0] ?? '')
     }).catch(e => { if (!controller.signal.aborted) setError(failure(e)) })
     return () => controller.abort()
   }, [refresh])
@@ -53,7 +55,7 @@ export default function App() {
   function choose(name) {
     setTree(null)
     setActive(null)
-    setSearch('')
+    setSearch(parameter('q'))
     setError('')
     setFile(name)
   }
