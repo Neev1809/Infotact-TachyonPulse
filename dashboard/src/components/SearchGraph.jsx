@@ -20,9 +20,13 @@ export default function SearchGraph({ tree, search, setSearch, path }) {
         <input type="checkbox" checked={!!options[key]} onChange={e => change(key, e.target.checked)} />
         {key === 'regex' ? 'Regex' : 'Match case'}
       </label>)}
+      <label>Min % <input type="number" min="0" max="100" step="any" value={options.minimum ?? ''}
+        placeholder="0" onChange={e => change('minimum', e.target.value === '' ? '' :
+          Math.min(100, Math.max(0, Number(e.target.value))))} /></label>
       <button onClick={() => { setSearch(''); setOptions({}) }}>Clear</button>
     </div>
     {result.error && <p role="alert">{result.error}</p>}
+    {!result.error && <p>{result.stacks} {result.stacks === 1 ? 'stack matches' : 'stacks match'} · {result.percent.toFixed(2)}% of all samples</p>}
     {result.tree.value ? <FlameGraph tree={result.tree} search={search} path={path} /> :
       <p>No matching stacks.</p>}
   </>
