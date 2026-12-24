@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import FlameGraph from './FlameGraph'
+import SearchGraph from './SearchGraph'
 
 export default function Live({ request, failure }) {
   const [processes, setProcesses] = useState([])
@@ -148,9 +148,7 @@ export default function Live({ request, failure }) {
     </div>
     {view && <div className="layout">
       <section aria-label="Live chart">
-        <input type="search" aria-label="Search frames" placeholder="Search frames…" value={search}
-          onChange={e => setSearch(e.target.value)} />
-        <FlameGraph tree={view.tree} search={search} />
+        <SearchGraph tree={view.tree} search={search} setSearch={setSearch} />
       </section>
       <section className="blockers">
         <h2>Alert history</h2>

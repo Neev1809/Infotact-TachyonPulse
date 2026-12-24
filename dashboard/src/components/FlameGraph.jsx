@@ -3,7 +3,7 @@ import { select } from 'd3'
 import flamegraph from 'd3-flame-graph'
 
 function matchesFrame(node, term) {
-  if (typeof term === 'string') return node.data.name.toLowerCase().includes(term)
+  if (typeof term === 'string') return node.data.hit
   if (node.depth === 0 || node.depth > term.length) return false
   for (let frame = node; frame.parent; frame = frame.parent) {
     if (frame.data.name !== term[frame.depth - 1]) return false
@@ -35,7 +35,7 @@ export default function FlameGraph({ tree, search, path }) {
   }, [tree])
 
   useEffect(() => {
-    query.current = path ?? search.trim().toLowerCase()
+    query.current = path ?? search
     const graph = chart.current
     if (!graph) return
     if (path) graph.resetZoom()

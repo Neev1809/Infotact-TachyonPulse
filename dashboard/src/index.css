@@ -17,6 +17,11 @@ section { padding:20px; border:1px solid #dbe3eb; background:white; border-radiu
 button,select,input { font:inherit; font-size:14px; cursor:pointer; background:white; color:#223954; border:1px solid #cbd6df; border-radius:7px; padding:8px 14px }
 input { cursor:text; width:100%; margin-bottom:12px }
 .controls { display:flex; gap:8px; flex-wrap:wrap }
+.filters { display:flex; align-items:center; flex-wrap:wrap; gap:12px; font-size:14px; margin-bottom:12px }
+.filters label { display:flex; align-items:center; gap:5px }
+.filters input { width:auto; margin:0 }
+.filters input[type=number] { width:80px; padding:7px }
+.filters + [role=alert] { color:#9a3412 }
 .layout { display:grid; grid-template-columns:minmax(0,1fr) 335px; gap:18px; align-items:start }
 .blockers h2 { margin:0 }
 .list { max-height:420px; overflow:auto }

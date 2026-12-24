@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import FlameGraph from './components/FlameGraph'
+import SearchGraph from './components/SearchGraph'
 
 import Compare from './components/Compare'
 import Live from './components/Live'
@@ -92,9 +92,8 @@ export default function App() {
         <section role="status">Loading profile…</section> :
         <div className="layout">
           <section aria-label="Profile chart">
-            <input type="search" placeholder="Search frames…" aria-label="Search frames"
-              value={search} onChange={e => { setActive(null); setSearch(e.target.value) }} />
-            <FlameGraph tree={tree} search={search} path={active?.stack} />
+            <SearchGraph tree={tree} search={search} path={active?.stack}
+              setSearch={value => { setActive(null); setSearch(value) }} />
           </section>
           <section className="blockers">
             <h2>Likely blockers</h2>

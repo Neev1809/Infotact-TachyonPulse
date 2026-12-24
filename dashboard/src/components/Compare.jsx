@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import FlameGraph from './FlameGraph'
+import SearchGraph from './SearchGraph'
 
 export default function Compare({ files, request, failure }) {
   const [before, setBefore] = useState(files.includes('demo-before.txt') ? 'demo-before.txt' : files[0])
@@ -51,9 +51,7 @@ export default function Compare({ files, request, failure }) {
       <div className="layout comparison">
         <section>
           <p className="legend"><b>Regression</b> <b>Improvement</b> <b>Within noise</b></p>
-          <input type="search" aria-label="Search frames" placeholder="Search frames…"
-            value={search} onChange={e => setSearch(e.target.value)} />
-          <FlameGraph tree={data.tree} search={search} />
+          <SearchGraph tree={data.tree} search={search} setSearch={setSearch} />
         </section>
         <section>
           <div className="toolbar"><h2>Function changes</h2>
