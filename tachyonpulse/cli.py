@@ -24,6 +24,13 @@ def build_parser() -> argparse.ArgumentParser:
     """Build the public TachyonPulse command-line parser."""
     parser = argparse.ArgumentParser(prog="tachyonpulse", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    report = commands.add_parser("report", help="Export a standalone HTML report from folded text")
+    report.add_argument("--input", type=Path, required=True)
+    report.add_argument("--compare", type=Path)
+    report.add_argument("--snapshot", type=Path)
+    report.add_argument("--out", type=Path, required=True)
+    report.add_argument("--pid", type=positive_duration, help="Known profile PID for display")
+    report.add_argument("--duration", type=positive_duration, help="Known capture length in seconds")
     watch = commands.add_parser("watch", help="Save snapshots after repeated health failures")
     watch.add_argument("--pid", type=int, required=True)
     watch.add_argument("--health-url", required=True)
@@ -80,6 +87,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        if args.command == "report":
+            from tachyonpulse.report import build_report
+            if any(path and path.resolve() == args.out.resolve()
+                   for path in (args.input, args.compare, args.snapshot)):
+                raise ValueError("Choose an output file separate from the inputs.")
+            html = build_report(args.input, compare=args.compare, snapshot=args.snapshot,
+                                pid=args.pid, duration=f"{args.duration} s" if args.duration else None)
+            args.out.write_text(html, encoding="utf-8")
+            size = args.out.stat().st_size
+            print(f"Saved {args.out} ({size:,} bytes). Review private data before sharing.")
+            if size > 3 * 1024 * 1024:
+                print("Warning: report exceeds 3 MiB.")
+            return 0
         if args.command == "watch":
             import asyncio
             import psutil
