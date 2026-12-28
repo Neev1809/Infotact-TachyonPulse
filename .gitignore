@@ -3,7 +3,8 @@ __pycache__/
 *.pyc
 *.bin
 *.html
-!evidence/*.html
+!evidence/**/*.html
+.pytest_cache/
 !dashboard/index.html
 node_modules/
 .env
