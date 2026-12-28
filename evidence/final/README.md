@@ -9,6 +9,10 @@
 
 ## Local checks
 
+- [Interactive rehearsals](rehearsals.txt) ran demo.ps1 twice in fresh shells. Both skipped the freeze. The prompt now ignores unrelated keys and distinguishes a timeout from N.
+- [Automatic run](watchdog.txt) used demo.ps1 -Automatic. A reviewed excerpt preserves the blocking line. Full private snapshots stay outside Git.
+- [Fresh install](clean-install.txt) records the checks on the final code revision, including three additional prompt tests. The subsequent submission changes are documentation and evidence only.
+
 [Local checks](local-checks.txt) records output on Windows at f3fb2a2. Each section names the command or browser check. The checkout path is replaced with `<repo>`. The CLI replay uses the original saved files. The four browser pages reported offline and no page errors or external requests. These checks cover rendering, not every control.
 
 The tracker branch main and origin/main both pointed at f3fb2a2. No final tag existed. The largest tracked file was report-screenshot.png (987,760 bytes). No reachable Git blob exceeded 5 MB. Loose and packed Git objects occupied 2.32 MiB and 374.25 KiB respectively. A tracked-text scan found no matching home paths, common credential assignments, bearer credentials, private keys or recognized GitHub/AWS key prefixes. This does not rule out secrets in images or history. Reviewed samples expose source lines, module names and PIDs.

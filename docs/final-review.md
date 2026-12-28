@@ -4,7 +4,7 @@ A slow API can spend most of its time waiting. I built a Windows tool to see whe
 
 ## What the experiments support
 
-**December 28 checkpoint.** [Current evidence](../evidence/final/README.md) includes 107 Python tests, four dashboard tests, production build, offline rendering, fresh captures, an audit and Live timestamps. Older experiments are linked for context.
+**December 28 checks.** [Current evidence](../evidence/final/README.md) includes the initial 107-test run, 110 tests after the prompt fix, four dashboard tests, a clean build, offline reports, fresh captures, the audit and three demo runs.
 
 | Claim | Status | Evidence and interpretation |
 | --- | --- | --- |
@@ -16,11 +16,11 @@ A slow API can spend most of its time waiting. I built a Windows tool to see whe
 | Stream every two seconds | Partly verified | [29 windows](../evidence/final/live.jsonl) spanned 61.697 s. The 28 server timestamp gaps averaged 2.203 s (about 2.17–2.23 s). The requested two seconds covers sampling only. Browser latency was not measured. |
 | Share work per PID and retain rolling history | Partly verified | [Session tests](../tests/test_live.py) and [two-client experiment](week3-live-notes.md). The 30-second view includes completed windows with gaps. |
 | Alert on sustained blocking | Verified | [Live events](../evidence/final/live.jsonl) show time.sleep active at window 2. Load ended by window 17 and the alert cleared at window 19. No rejected rows were reported. |
-| Save one snapshot per health outage | Partly verified | [Two 25-second freezes](week4-notes.md) produced one incident each, saved after 7.45 and 5.02 seconds. [Thread dump](../evidence/hung-sample.txt) shows freeze:37. |
+| Save one snapshot per health outage | Verified for one simulated outage | [Automatic demo](../evidence/final/watchdog.txt) logged 11 timeouts during a 25 s freeze. One dump followed timeout 2 and showed hang_app.py:37 calling time.sleep(25). Health recovered and the watchdog re-armed. All 17 demo processes exited. |
 | Find every stuck worker by polling health | Not verified | [Worker test](week4-notes.md) kept health green while a worker waited on a lock. Inspect all threads separately. |
 | Search and export Single, Compare and Live | Partly verified | [Browser observations](../evidence/day15-checks.md), [search tests](../dashboard/src/lib/filterTree.test.js) and [HTML tests](../tests/test_report.py). The standalone graph uses inline JavaScript with zoom and reset. |
-| Install and build from scratch | Partly verified | [Clean clone log](../evidence/day15-checks.md). New Python 3.15 environment, pip check, 107 Python tests, npm install, four dashboard tests, lint and production build passed. No manual dependency edits. |
-| Run the demo and stop its children | Partly verified | [Demo log](../evidence/demo-check.txt). Interactive input stalled and closing the original supervisor left services behind. Recovery succeeded. Timed shutdown checked 17 processes and left none. Keypress shutdown remains unconfirmed. |
+| Install and build from scratch | Verified | [Fresh checkout](../evidence/final/clean-install.txt) at 9b534cd passed pip check, 110 Python tests, four dashboard tests, lint and production build. The initial temporary directory was inaccessible. An isolated clone under the ignored snapshots directory worked without dependency edits. |
+| Run the demo and stop its children | Verified for normal exit | [Two interactive rehearsals](../evidence/final/rehearsals.txt) took 118.85 s and 78.06 s. Both connected Live and exited with code 0. Each checked 13 processes. No new Python, Uvicorn or Node processes or listeners on the six review ports remained. Both skipped the optional freeze. Abrupt console closure remains a risk. |
 | Render reports offline | Verified | All four local HTML pages rendered with Chrome offline. No external requests or page exceptions were observed. Report tests passed. |
 
 ## Final verification checklist
@@ -30,7 +30,7 @@ Run from the checkout root using the project environment. The private review run
 - **Audit and attach.** Run `python scripts/day10.py all` inside the export. Keep smoke, default and any conditional 250 Hz JSON, including all controls. Inspect both 15 s captures with `python -m tachyonpulse blockers --input evidence/chaotic-samples.txt` and the equivalent mystery file. Compare profile-only output with the source lines.
 - **Regression.** Run `python simulator/regression_demo/capture.py` and `python -m tachyonpulse diff evidence/demo-before.txt evidence/demo-after.txt`. Check compute_score direction, sample counts and noise labels.
 - **Live.** Subscribe to /ws/live on the target PID using the default server. Record at least 60 s of server timestamps, sequence numbers and alerts. Use 35 s of /ok and /block traffic then idle. Inspect successive gaps and active to cleared transitions. Run `python -m pytest tests/test_live.py tests/test_alerts.py` for sharing and history.
-- **Watchdog and cleanup.** In two fresh Administrator terminals run `.\scripts\demo.ps1` separately, choose Y, check freeze:37 in the new dump, recovery, PID list and free ports after each exit. Compare healthy worker behavior separately before making any stuck-thread claim.
+- **Watchdog and cleanup.** Run `.\scripts\demo.ps1` twice in fresh Administrator PowerShell sessions. Record time, remaining PIDs and port ownership. For a guaranteed freeze attempt, run `.\scripts\demo.ps1 -Automatic` and check the new dump for freeze:37 and the watchdog log for recovery.
 - **Reports and UI.** Check offline rendering, run `python -m pytest tests/test_report.py tests/test_server.py` and dashboard `npm test`. Exercise filter, reload and export in Single, Compare and Live before claiming full browser coverage.
 - **Install.** Clone the final commit into a new folder, create a Python 3.15 venv, install requirements, run pip check and pytest, then npm install, test, lint and build in dashboard.
 

@@ -1,6 +1,6 @@
 # TachyonPulse
 
-**December 28 verification in progress.** The [current checks](evidence/final/README.md) cover tests, the dashboard build, offline rendering and saved captures. Live features and installation instructions below describe earlier trials. See the [review checklist](docs/final-review.md#final-verification-checklist) for pending confirmations and the [fallback](docs/fallback.md) for a recorded demonstration.
+**December 28 verification.** The [review table](docs/final-review.md) distinguishes measured results from limitations. The [automatic rehearsal](evidence/final/watchdog.txt) caught the simulated freeze and confirmed recovery. For a recorded demonstration see the [fallback walkthrough](docs/fallback.md).
 
 TachyonPulse helps you investigate slow or unresponsive Python services on Windows. Attach to a running process, see which call paths appear most often, compare two captures, or save a stack dump when a health check stops responding. The target needs no instrumentation.
 
@@ -36,7 +36,7 @@ Open **Administrator PowerShell** in the repository root for Windows attach and 
 
 Open [the dashboard](http://localhost:5173/), choose Live, enter the printed target PID and connect. Select the alert to locate `/block`. Press Y in PowerShell within 60 seconds to freeze the separate hang app for 25 seconds, or N to skip. Check Snapshots for the dump. At the final prompt press a key to stop. Keep the terminal open during cleanup.
 
-If console input fails, the prompts now time out. For a hands-free run use the **-Automatic** switch. It includes the freeze and stops 15 seconds after recovery. Check the final list of remaining PIDs. [Timed cleanup was tested](evidence/demo-check.txt). Closing the console early can leave services running.
+The watchdog prompt accepts Y or N and logs when it times out. For a hands-free run use the **-Automatic** switch. It includes the freeze and stops 15 seconds after recovery. [Two interactive rehearsals](evidence/final/rehearsals.txt) finished with no remaining demo processes or listeners. Both skipped the optional freeze. Closing the console early can leave services running.
 
 ### Manual startup
 

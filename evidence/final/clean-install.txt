@@ -1,0 +1,59 @@
+# Fresh local clone at 9b534cd. Checkout prefix redacted. Python and dashboard checks ran independently.
+# py -3.15 -m venv .venv (exit 0)
+
+
+# .venv\Scripts\python.exe -m pip install --disable-pip-version-check -q -r requirements.txt (exit 0)
+
+
+# .venv\Scripts\python.exe -m pip check (exit 0)
+No broken requirements found.
+
+# .venv\Scripts\python.exe -m pytest tests/ -q --tb=short (exit 0)
+........................................................................ [ 65%]
+......................................                                   [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  <checkout>\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+110 passed, 1 warning in 2.55s
+
+# dashboard/ npm.cmd install --no-fund --no-audit (exit 0)
+
+added 85 packages in 2s
+
+# dashboard/ npm.cmd test (exit 0)
+
+> tachyonpulse-dashboard@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <checkout>/dashboard
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  12:41:37
+   Duration  210ms (transform 55%, import 25%, tests 12%, worker 7%)
+
+# dashboard/ npm.cmd run lint (exit 0)
+
+> tachyonpulse-dashboard@0.0.0 lint
+> oxlint
+
+# dashboard/ npm.cmd run build (exit 0)
+
+> tachyonpulse-dashboard@0.0.0 build
+> vite build
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 58 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.42 kB │ gzip:   0.28 kB
+dist/assets/index-UQ3kU4OP.css    5.33 kB │ gzip:   1.81 kB
+dist/assets/index-DOc_b0qi.js   463.62 kB │ gzip: 146.71 kB
+
+✓ built in 136ms

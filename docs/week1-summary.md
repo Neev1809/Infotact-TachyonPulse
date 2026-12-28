@@ -56,7 +56,7 @@ Both 15-second profiles reported 15,000 samples each. The captures show
 block at the source line calling time.sleep, cpu, slow_json and worker threads.
 There is no separately named time.sleep frame. The snapshot shows the main
 thread decoding JSON. The later KeyboardInterrupt prevented a load summary
-for PID 35784. Throughput overhead has not been measured.
+for PID 35784. Week 1 ended before the [later overhead audit](mid-review.md).
 Week 2 plans include async task reconstruction and a static flamegraph
 from collapsed stacks.
 

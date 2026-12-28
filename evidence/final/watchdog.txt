@@ -1,0 +1,47 @@
+# Administrator PowerShell: .\scripts\demo.ps1 -Automatic on December 28
+# Supervisor summary and health log
+Demo supervisor PID 9448
+target launcher PID 26316
+target listening PID 7036
+backend launcher PID 27068
+backend listening PID 2748
+dashboard launcher PID 26312
+dashboard listening PID 26312
+load launcher PID 25844
+Open http://localhost:5173/ and choose Live. Connect to PID 7036.
+Find /block. Wait for the time.sleep alert, select it, try Filter and export the profile.
+hang launcher PID 29220
+hang listening PID 23052
+watch launcher PID 2388
+Freezing port 8003 for 25 seconds. Check the Snapshots tab.
+Snapshot saved and watchdog recovered.
+Automatic mode will stop in 15 seconds.
+Checked 17 owned processes. Remaining PIDs []
+2026-12-28T07:11:29.632821+00:00 healthy
+2026-12-28T07:11:33.619409+00:00 timeout failure 1 of 2
+2026-12-28T07:11:35.621932+00:00 timeout failure 2 of 2
+2026-12-28T07:11:36.123730+00:00 hung-23052-20261228T071135621978Z saved
+2026-12-28T07:11:38.125604+00:00 timeout failure 3 of 2
+2026-12-28T07:11:40.137919+00:00 timeout failure 4 of 2
+2026-12-28T07:11:42.139583+00:00 timeout failure 5 of 2
+2026-12-28T07:11:44.140737+00:00 timeout failure 6 of 2
+2026-12-28T07:11:46.152275+00:00 timeout failure 7 of 2
+2026-12-28T07:11:48.156204+00:00 timeout failure 8 of 2
+2026-12-28T07:11:50.163321+00:00 timeout failure 9 of 2
+2026-12-28T07:11:52.171085+00:00 timeout failure 10 of 2
+2026-12-28T07:11:54.178554+00:00 timeout failure 11 of 2
+2026-12-28T07:11:54.863375+00:00 recovered and re-armed
+2026-12-28T07:11:56.192686+00:00 healthy
+2026-12-28T07:11:58.198777+00:00 healthy
+2026-12-28T07:12:00.206682+00:00 healthy
+2026-12-28T07:12:02.220059+00:00 healthy
+2026-12-28T07:12:04.230281+00:00 healthy
+2026-12-28T07:12:06.242901+00:00 healthy
+2026-12-28T07:12:08.248404+00:00 healthy
+2026-12-28T07:12:10.252049+00:00 healthy
+2026-12-28T07:12:12.255523+00:00 healthy
+
+# Reviewed excerpt from hung-23052-20261228T071135621978Z.txt, lines 116-118
+  File "simulator\hang_app.py", line 37, in freeze
+
+    time.sleep(25)  # noqa: ASYNC251 - deliberate event-loop freeze for profiling
