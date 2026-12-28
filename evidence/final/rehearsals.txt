@@ -1,0 +1,56 @@
+# Two fresh powershell.exe -NoProfile -File scripts/demo.ps1 sessions on 514b915.
+# Supervisor summaries followed by elapsed seconds and psutil checks two seconds after exit.
+# Neither run started the watchdog. The original prompt did not log why it skipped.
+Demo supervisor PID 25940
+target launcher PID 19996
+target listening PID 13344
+backend launcher PID 7000
+backend listening PID 16212
+dashboard launcher PID 3704
+dashboard listening PID 3704
+load launcher PID 20496
+Open http://localhost:5173/ and choose Live. Connect to PID 13344.
+Find /block. Wait for the time.sleep alert, select it, try Filter and export the profile.
+Also demonstrate the watchdog on a separate app? Press Y within 60s or N to skip.
+Press any key here to stop all demo processes. Auto-stop in 5 minutes.
+Checked 13 owned processes. Remaining PIDs []
+Demo supervisor PID 20624
+target launcher PID 18904
+target listening PID 16116
+backend launcher PID 24008
+backend listening PID 24092
+dashboard launcher PID 15156
+dashboard listening PID 15156
+load launcher PID 29348
+Open http://localhost:5173/ and choose Live. Connect to PID 16116.
+Find /block. Wait for the time.sleep alert, select it, try Filter and export the profile.
+Also demonstrate the watchdog on a separate app? Press Y within 60s or N to skip.
+Press any key here to stop all demo processes. Auto-stop in 5 minutes.
+Checked 13 owned processes. Remaining PIDs []
+{"run": 1, "seconds": 118.85, "exit_code": 0, "new_processes": [], "listeners": {}}
+{"run": 2, "seconds": 78.06, "exit_code": 0, "new_processes": [], "listeners": {}}
+
+# Local backend access logs from both sessions
+INFO:     Started server process [16212]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8100 (Press CTRL+C to quit)
+INFO:     127.0.0.1:55674 - "GET /api/snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49986 - "GET /api/files HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49986 - "GET /api/flamegraph?file=chaotic-samples.txt HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63628 - "GET /api/blockers?file=chaotic-samples.txt HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51434 - "GET /api/processes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61456 - "GET /api/processes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56132 - "WebSocket /ws/live?pid=13344" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58372 - "GET /api/processes HTTP/1.1" 200 OK
+INFO:     Started server process [24092]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8100 (Press CTRL+C to quit)
+INFO:     127.0.0.1:49853 - "GET /api/snapshots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63647 - "GET /api/processes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54643 - "GET /api/processes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54148 - "GET /api/files HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52893 - "WebSocket /ws/live?pid=16116" [accepted]
+INFO:     connection open

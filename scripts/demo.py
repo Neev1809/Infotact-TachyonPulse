@@ -67,11 +67,17 @@ def restart_demo(pid):
     print("Previous demo stopped.", flush=True)
 
 
-def read_key(seconds):
+def read_key(seconds, choices=None):
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         if msvcrt.kbhit():
-            return msvcrt.getwch()
+            key = msvcrt.getwch()
+            if key in ("\x00", "\xe0"):
+                msvcrt.getwch()  # Consume the second part of an extended key.
+                if choices is not None:
+                    continue
+            if choices is None or key.lower() in choices:
+                return key.lower()
         time.sleep(0.1)
     return ""
 
@@ -135,7 +141,8 @@ def run():
         say("Find /block. Wait for the time.sleep alert, select it, try Filter and export the profile.")
         if not args.automatic:
             say("Also demonstrate the watchdog on a separate app? Press Y within 60s or N to skip.")
-        if args.automatic or read_key(60).lower() == "y":
+        choice = "y" if args.automatic else read_key(60, ("y", "n"))
+        if choice == "y":
             pid = start("hang", [python, "simulator/hang_app.py"], 8003)
             watcher = start("watch", [python, "-m", "tachyonpulse", "watch", "--pid", pid,
                                      "--health-url", "http://127.0.0.1:8003/health"])
@@ -154,6 +161,10 @@ def run():
             if " saved" not in result or "recovered" not in result:
                 raise RuntimeError("Snapshot or recovery missing. Inspect watch.log.")
             say("Snapshot saved and watchdog recovered.")
+        elif choice == "n":
+            say("Watchdog skipped by request (N).")
+        else:
+            say("Watchdog skipped after 60 seconds without Y or N. Use -Automatic to include it.")
         if args.automatic:
             say("Automatic mode will stop in 15 seconds.")
             time.sleep(15)
