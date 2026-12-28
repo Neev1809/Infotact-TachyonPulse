@@ -1,0 +1,220 @@
+# User transcript from python snapshots/review16.py through regression startup. Temporary paths redacted.
+Running scripts/day10.py all
+INFO:     Started server process [8]
+INFO:     Waiting for application startup.
+Target app PID: 8
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+python benchmarks/overhead.py --pid 8 --smoke
+Warming up for 10 seconds...
+Round 1 baseline: 756.633 requests/s, client CPU 98.4%
+Sampling completed; output saved to <temp>\profile.pstats.
+Captured 12,000 samples in 12.00 seconds
+Sample rate: 999.97 samples/sec
+Error rate: 14.55
+Round 1 profiled: 720.648 requests/s, client CPU 98.6%
+Sampling completed; output saved to <temp>\profile.pstats.
+Captured 12,000 samples in 12.00 seconds
+Sample rate: 999.98 samples/sec
+Error rate: 13.53
+Round 2 profiled: 707.724 requests/s, client CPU 99.0%
+Round 2 baseline: 829.306 requests/s, client CPU 99.5%
+Round 1 control1: 876.042 requests/s, client CPU 98.5%
+Round 1 control2: 825.655 requests/s, client CPU 99.7%
+Round 2 control2: 766.718 requests/s, client CPU 99.6%
+Round 2 control1: 743.517 requests/s, client CPU 98.7%
+Smoke check only evidence\overhead-smoke.json
+{
+  "ab": {
+    "baseline": {
+      "mean_rps": 792.9692447973036,
+      "stdev_rps": 51.3872775293024
+    },
+    "profiled": {
+      "mean_rps": 714.1859084461204,
+      "stdev_rps": 9.139071999848474
+    },
+    "difference_pct": 9.9352322764197
+  },
+  "aa": {
+    "control1": {
+      "mean_rps": 809.7795884690534,
+      "stdev_rps": 93.70956756972924
+    },
+    "control2": {
+      "mean_rps": 796.1865107411909,
+      "stdev_rps": 41.67441042721279
+    },
+    "difference_pct": 1.6786145170145814
+  },
+  "noise_pct": 1.6786145170145814,
+  "interpretation": "Measured degradation is at least 2%. Compare a lower sampling rate.",
+  "peak_client_cpu_pct": 99.7
+}
+python benchmarks/overhead.py --pid 8
+Warming up for 10 seconds...
+Round 1 baseline: 811.490 requests/s, client CPU 98.5%
+Sampling completed; output saved to <temp>\profile.pstats.
+Captured 32,000 samples in 32.00 seconds
+Sample rate: 999.99 samples/sec
+Error rate: 16.40
+Round 1 profiled: 799.693 requests/s, client CPU 99.0%
+Sampling completed; output saved to <temp>\profile.pstats.
+Captured 32,000 samples in 32.00 seconds
+Sample rate: 999.98 samples/sec
+Error rate: 16.33
+Round 2 profiled: 803.390 requests/s, client CPU 99.0%
+Round 2 baseline: 842.191 requests/s, client CPU 98.9%
+Round 3 baseline: 797.939 requests/s, client CPU 98.7%
+Sampling completed; output saved to <temp>\profile.pstats.
+Captured 32,000 samples in 32.00 seconds
+Sample rate: 1,000.00 samples/sec
+Error rate: 16.19
+Round 3 profiled: 807.121 requests/s, client CPU 98.4%
+Sampling completed; output saved to <temp>\profile.pstats.
+Captured 32,000 samples in 32.00 seconds
+Sample rate: 999.99 samples/sec
+Error rate: 19.62
+Round 4 profiled: 981.036 requests/s, client CPU 98.9%
+Round 4 baseline: 792.237 requests/s, client CPU 99.0%
+Round 5 baseline: 810.889 requests/s, client CPU 98.6%
+Sampling completed; output saved to <temp>\profile.pstats.
+Captured 32,000 samples in 32.00 seconds
+Sample rate: 1,000.00 samples/sec
+Error rate: 16.74
+Round 5 profiled: 835.556 requests/s, client CPU 99.1%
+Sampling completed; output saved to <temp>\profile.pstats.
+Captured 32,000 samples in 32.00 seconds
+Sample rate: 999.99 samples/sec
+Error rate: 16.20
+Round 6 profiled: 793.572 requests/s, client CPU 99.1%
+Round 6 baseline: 798.067 requests/s, client CPU 98.2%
+Round 1 control1: 879.661 requests/s, client CPU 98.7%
+Round 1 control2: 960.203 requests/s, client CPU 98.9%
+Round 2 control2: 767.807 requests/s, client CPU 98.9%
+Round 2 control1: 750.885 requests/s, client CPU 99.2%
+Round 3 control1: 785.968 requests/s, client CPU 98.8%
+Round 3 control2: 806.975 requests/s, client CPU 98.8%
+Round 4 control2: 950.629 requests/s, client CPU 99.1%
+Round 4 control1: 894.734 requests/s, client CPU 99.2%
+Audit evidence\overhead-results.json
+{
+  "ab": {
+    "baseline": {
+      "mean_rps": 808.80228422862,
+      "stdev_rps": 18.07797193906151
+    },
+    "profiled": {
+      "mean_rps": 836.7279764631083,
+      "stdev_rps": 72.17772577206931
+    },
+    "difference_pct": -3.452721731754497
+  },
+  "aa": {
+    "control1": {
+      "mean_rps": 827.8119024406378,
+      "stdev_rps": 70.32170218607538
+    },
+    "control2": {
+      "mean_rps": 871.4034553706107,
+      "stdev_rps": 98.39618368632135
+    },
+    "difference_pct": -5.265876559814117
+  },
+  "noise_pct": 5.265876559814117,
+  "interpretation": "A/A noise is at least 2%. This run cannot establish the target.",
+  "peak_client_cpu_pct": 99.2
+}
+python -m tachyonpulse attach --pid 8 --duration 15 --format collapsed --out evidence\chaotic-samples.txt
+Sampling completed; output saved to evidence\chaotic-samples.txt.
+Captured 15,000 samples in 15.00 seconds
+Sample rate: 999.99 samples/sec
+Error rate: 11.01
+Collapsed stack output written to evidence\chaotic-samples.txt
+python -m tachyonpulse blockers --input evidence\chaotic-samples.txt --profile-only --show-stack
+Profile only. Hot leaves are unconfirmed and do not identify native calls.
+ Samples    Share  Likely blocker               Basis            Attribution
+    4584   34.34%  target_app.py:block:40       hot leaf only    loop heuristic
+  tid:13500 -> target_app.py:<module>:92 -> main.py:run:655 -> server.py:Server.run:86 -> runners.py:run:205 -> runners.py:Runner.run:128 -> base_events.py:BaseEventLoop.run_until_complete:717 -> base_events.py:BaseEventLoop.run_forever:688 -> base_events.py:BaseEventLoop._run_once:2079 -> events.py:Handle._run:94 -> h11_impl.py:RequestResponseCycle.run_asgi:415 -> proxy_headers.py:ProxyHeadersMiddleware.__call__:63 -> applications.py:FastAPI.__call__:1222 -> applications.py:Starlette.__call__:96 -> errors.py:ServerErrorMiddleware.__call__:164 -> _asgi.py:ExceptionTelemetryMiddleware.__call__:164 -> _body_limit.py:AppBodyLimitMiddleware.__call__:80 -> exceptions.py:ExceptionMiddleware.__call__:63 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> asyncexitstack.py:AsyncExitStackMiddleware.__call__:18 -> routing.py:Router.__call__:683 -> routing.py:APIRouter.app:2965 -> routing.py:APIRoute.handle:1381 -> routing.py:Route.handle:289 -> routing.py:request_response.<locals>.app:179 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> routing.py:request_response.<locals>.app.<locals>.app:165 -> routing.py:get_request_handler.<locals>.app:769 -> routing.py:run_endpoint_function:388 -> target_app.py:block:40
+    2558   19.16%  cpu                          CPU work         loop heuristic
+  tid:13500 -> target_app.py:<module>:92 -> main.py:run:655 -> server.py:Server.run:86 -> runners.py:run:205 -> runners.py:Runner.run:128 -> base_events.py:BaseEventLoop.run_until_complete:717 -> base_events.py:BaseEventLoop.run_forever:688 -> base_events.py:BaseEventLoop._run_once:2079 -> events.py:Handle._run:94 -> h11_impl.py:RequestResponseCycle.run_asgi:415 -> proxy_headers.py:ProxyHeadersMiddleware.__call__:63 -> applications.py:FastAPI.__call__:1222 -> applications.py:Starlette.__call__:96 -> errors.py:ServerErrorMiddleware.__call__:164 -> _asgi.py:ExceptionTelemetryMiddleware.__call__:164 -> _body_limit.py:AppBodyLimitMiddleware.__call__:80 -> exceptions.py:ExceptionMiddleware.__call__:63 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> asyncexitstack.py:AsyncExitStackMiddleware.__call__:18 -> routing.py:Router.__call__:683 -> routing.py:APIRouter.app:2965 -> routing.py:APIRoute.handle:1381 -> routing.py:Route.handle:289 -> routing.py:request_response.<locals>.app:179 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> routing.py:request_response.<locals>.app.<locals>.app:165 -> routing.py:get_request_handler.<locals>.app:769 -> routing.py:run_endpoint_function:388 -> target_app.py:cpu:54
+    2167   16.23%  JSONDecoder.raw_decode       JSON decode      loop heuristic
+  tid:13500 -> target_app.py:<module>:92 -> main.py:run:655 -> server.py:Server.run:86 -> runners.py:run:205 -> runners.py:Runner.run:128 -> base_events.py:BaseEventLoop.run_until_complete:717 -> base_events.py:BaseEventLoop.run_forever:688 -> base_events.py:BaseEventLoop._run_once:2079 -> events.py:Handle._run:94 -> h11_impl.py:RequestResponseCycle.run_asgi:415 -> proxy_headers.py:ProxyHeadersMiddleware.__call__:63 -> applications.py:FastAPI.__call__:1222 -> applications.py:Starlette.__call__:96 -> errors.py:ServerErrorMiddleware.__call__:164 -> _asgi.py:ExceptionTelemetryMiddleware.__call__:164 -> _body_limit.py:AppBodyLimitMiddleware.__call__:80 -> exceptions.py:ExceptionMiddleware.__call__:63 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> asyncexitstack.py:AsyncExitStackMiddleware.__call__:18 -> routing.py:Router.__call__:683 -> routing.py:APIRouter.app:2965 -> routing.py:APIRoute.handle:1381 -> routing.py:Route.handle:289 -> routing.py:request_response.<locals>.app:179 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> routing.py:request_response.<locals>.app.<locals>.app:165 -> routing.py:get_request_handler.<locals>.app:769 -> routing.py:run_endpoint_function:388 -> target_app.py:slow_json:47 -> __init__.py:loads:371 -> decoder.py:JSONDecoder.decode:358 -> decoder.py:JSONDecoder.raw_decode:374
+    1605   12.02%  cpu.<locals>.<genexpr>       CPU work         loop heuristic
+  tid:13500 -> target_app.py:<module>:92 -> main.py:run:655 -> server.py:Server.run:86 -> runners.py:run:205 -> runners.py:Runner.run:128 -> base_events.py:BaseEventLoop.run_until_complete:717 -> base_events.py:BaseEventLoop.run_forever:688 -> base_events.py:BaseEventLoop._run_once:2079 -> events.py:Handle._run:94 -> h11_impl.py:RequestResponseCycle.run_asgi:415 -> proxy_headers.py:ProxyHeadersMiddleware.__call__:63 -> applications.py:FastAPI.__call__:1222 -> applications.py:Starlette.__call__:96 -> errors.py:ServerErrorMiddleware.__call__:164 -> _asgi.py:ExceptionTelemetryMiddleware.__call__:164 -> _body_limit.py:AppBodyLimitMiddleware.__call__:80 -> exceptions.py:ExceptionMiddleware.__call__:63 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> asyncexitstack.py:AsyncExitStackMiddleware.__call__:18 -> routing.py:Router.__call__:683 -> routing.py:APIRouter.app:2965 -> routing.py:APIRoute.handle:1381 -> routing.py:Route.handle:289 -> routing.py:request_response.<locals>.app:179 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> routing.py:request_response.<locals>.app.<locals>.app:165 -> routing.py:get_request_handler.<locals>.app:769 -> routing.py:run_endpoint_function:388 -> target_app.py:cpu:54 -> target_app.py:cpu.<locals>.<genexpr>:54
+     723    5.42%  threading.py:Condition.wait:363 hot leaf only    loop heuristic
+  tid:13500 -> target_app.py:<module>:92 -> main.py:run:655 -> server.py:Server.run:86 -> runners.py:run:205 -> runners.py:Runner.run:128 -> base_events.py:BaseEventLoop.run_until_complete:717 -> base_events.py:BaseEventLoop.run_forever:688 -> base_events.py:BaseEventLoop._run_once:2079 -> events.py:Handle._run:94 -> h11_impl.py:RequestResponseCycle.run_asgi:415 -> proxy_headers.py:ProxyHeadersMiddleware.__call__:63 -> applications.py:FastAPI.__call__:1222 -> applications.py:Starlette.__call__:96 -> errors.py:ServerErrorMiddleware.__call__:164 -> _asgi.py:ExceptionTelemetryMiddleware.__call__:164 -> _body_limit.py:AppBodyLimitMiddleware.__call__:80 -> exceptions.py:ExceptionMiddleware.__call__:63 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> asyncexitstack.py:AsyncExitStackMiddleware.__call__:18 -> routing.py:Router.__call__:683 -> routing.py:APIRouter.app:2965 -> routing.py:APIRoute.handle:1381 -> routing.py:Route.handle:289 -> routing.py:request_response.<locals>.app:179 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> routing.py:request_response.<locals>.app.<locals>.app:165 -> routing.py:get_request_handler.<locals>.app:769 -> routing.py:run_endpoint_function:388 -> target_app.py:thread_work:78 -> threading.py:Thread.start:1148 -> threading.py:Event.wait:665 -> threading.py:Condition.wait:363
+     393    2.94%  __init__.py:StreamHandler.flush:1140 hot leaf only    loop heuristic
+  tid:13500 -> target_app.py:<module>:92 -> main.py:run:655 -> server.py:Server.run:86 -> runners.py:run:205 -> runners.py:Runner.run:128 -> base_events.py:BaseEventLoop.run_until_complete:717 -> base_events.py:BaseEventLoop.run_forever:688 -> base_events.py:BaseEventLoop._run_once:2079 -> events.py:Handle._run:94 -> h11_impl.py:RequestResponseCycle.run_asgi:415 -> proxy_headers.py:ProxyHeadersMiddleware.__call__:63 -> applications.py:FastAPI.__call__:1222 -> applications.py:Starlette.__call__:96 -> errors.py:ServerErrorMiddleware.__call__:164 -> _asgi.py:ExceptionTelemetryMiddleware.__call__:164 -> _body_limit.py:AppBodyLimitMiddleware.__call__:80 -> exceptions.py:ExceptionMiddleware.__call__:63 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> asyncexitstack.py:AsyncExitStackMiddleware.__call__:18 -> routing.py:Router.__call__:683 -> routing.py:APIRouter.app:2965 -> routing.py:APIRoute.handle:1381 -> routing.py:Route.handle:289 -> routing.py:request_response.<locals>.app:179 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> routing.py:request_response.<locals>.app.<locals>.app:166 -> responses.py:Response.__call__:171 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender:39 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender:39 -> errors.py:ServerErrorMiddleware.__call__.<locals>._send:161 -> h11_impl.py:RequestResponseCycle.send:484 -> __init__.py:Logger.info:1528 -> __init__.py:Logger._log:1673 -> __init__.py:Logger.handle:1689 -> __init__.py:Logger.callHandlers:1749 -> __init__.py:Handler.handle:1030 -> __init__.py:StreamHandler.emit:1158 -> __init__.py:StreamHandler.flush:1140
+     371    2.78%  routing.py:run_endpoint_function:388 hot leaf only    loop heuristic
+  tid:13500 -> target_app.py:<module>:92 -> main.py:run:655 -> server.py:Server.run:86 -> runners.py:run:205 -> runners.py:Runner.run:128 -> base_events.py:BaseEventLoop.run_until_complete:717 -> base_events.py:BaseEventLoop.run_forever:688 -> base_events.py:BaseEventLoop._run_once:2079 -> events.py:Handle._run:94 -> h11_impl.py:RequestResponseCycle.run_asgi:415 -> proxy_headers.py:ProxyHeadersMiddleware.__call__:63 -> applications.py:FastAPI.__call__:1222 -> applications.py:Starlette.__call__:96 -> errors.py:ServerErrorMiddleware.__call__:164 -> _asgi.py:ExceptionTelemetryMiddleware.__call__:164 -> _body_limit.py:AppBodyLimitMiddleware.__call__:80 -> exceptions.py:ExceptionMiddleware.__call__:63 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> asyncexitstack.py:AsyncExitStackMiddleware.__call__:18 -> routing.py:Router.__call__:683 -> routing.py:APIRouter.app:2965 -> routing.py:APIRoute.handle:1381 -> routing.py:Route.handle:289 -> routing.py:request_response.<locals>.app:179 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> routing.py:request_response.<locals>.app.<locals>.app:165 -> routing.py:get_request_handler.<locals>.app:769 -> routing.py:run_endpoint_function:388
+     363    2.72%  windows_events.py:IocpProactor.send:536 hot leaf only    loop heuristic
+  tid:13500 -> target_app.py:<module>:92 -> main.py:run:655 -> server.py:Server.run:86 -> runners.py:run:205 -> runners.py:Runner.run:128 -> base_events.py:BaseEventLoop.run_until_complete:717 -> base_events.py:BaseEventLoop.run_forever:688 -> base_events.py:BaseEventLoop._run_once:2079 -> events.py:Handle._run:94 -> h11_impl.py:RequestResponseCycle.run_asgi:415 -> proxy_headers.py:ProxyHeadersMiddleware.__call__:63 -> applications.py:FastAPI.__call__:1222 -> applications.py:Starlette.__call__:96 -> errors.py:ServerErrorMiddleware.__call__:164 -> _asgi.py:ExceptionTelemetryMiddleware.__call__:164 -> _body_limit.py:AppBodyLimitMiddleware.__call__:80 -> exceptions.py:ExceptionMiddleware.__call__:63 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> asyncexitstack.py:AsyncExitStackMiddleware.__call__:18 -> routing.py:Router.__call__:683 -> routing.py:APIRouter.app:2965 -> routing.py:APIRoute.handle:1381 -> routing.py:Route.handle:289 -> routing.py:request_response.<locals>.app:179 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> routing.py:request_response.<locals>.app.<locals>.app:166 -> responses.py:Response.__call__:171 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender:39 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender:39 -> errors.py:ServerErrorMiddleware.__call__.<locals>._send:161 -> h11_impl.py:RequestResponseCycle.send:497 -> proactor_events.py:_ProactorBaseWritePipeTransport.write:369 -> proactor_events.py:_ProactorBaseWritePipeTransport._loop_writing:406 -> windows_events.py:IocpProactor.send:536
+     142    1.06%  windows_events.py:IocpProactor.send:536 hot leaf only    loop heuristic
+  tid:13500 -> target_app.py:<module>:92 -> main.py:run:655 -> server.py:Server.run:86 -> runners.py:run:205 -> runners.py:Runner.run:128 -> base_events.py:BaseEventLoop.run_until_complete:717 -> base_events.py:BaseEventLoop.run_forever:688 -> base_events.py:BaseEventLoop._run_once:2079 -> events.py:Handle._run:94 -> proactor_events.py:_ProactorBaseWritePipeTransport._loop_writing:406 -> windows_events.py:IocpProactor.send:536
+      34    0.25%  JSONDecoder.raw_decode       JSON decode      loop heuristic
+  tid:13500 -> target_app.py:<module>:92 -> main.py:run:655 -> server.py:Server.run:86 -> runners.py:run:205 -> runners.py:Runner.run:128 -> base_events.py:BaseEventLoop.run_until_complete:717 -> base_events.py:BaseEventLoop.run_forever:688 -> base_events.py:BaseEventLoop._run_once:2079 -> events.py:Handle._run:94 -> h11_impl.py:RequestResponseCycle.run_asgi:415 -> proxy_headers.py:ProxyHeadersMiddleware.__call__:63 -> applications.py:FastAPI.__call__:1222 -> applications.py:Starlette.__call__:96 -> errors.py:ServerErrorMiddleware.__call__:164 -> _asgi.py:ExceptionTelemetryMiddleware.__call__:164 -> _body_limit.py:AppBodyLimitMiddleware.__call__:80 -> exceptions.py:ExceptionMiddleware.__call__:63 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> asyncexitstack.py:AsyncExitStackMiddleware.__call__:18 -> routing.py:Router.__call__:683 -> routing.py:APIRouter.app:2965 -> __init__.py:loads:371 -> decoder.py:JSONDecoder.decode:358 -> decoder.py:JSONDecoder.raw_decode:374
+       1    0.01%  JSONDecoder.decode           JSON decode      loop heuristic
+  tid:13500 -> target_app.py:<module>:92 -> main.py:run:655 -> server.py:Server.run:86 -> runners.py:run:205 -> runners.py:Runner.run:128 -> base_events.py:BaseEventLoop.run_until_complete:717 -> base_events.py:BaseEventLoop.run_forever:688 -> base_events.py:BaseEventLoop._run_once:2079 -> events.py:Handle._run:94 -> h11_impl.py:RequestResponseCycle.run_asgi:415 -> proxy_headers.py:ProxyHeadersMiddleware.__call__:63 -> applications.py:FastAPI.__call__:1222 -> applications.py:Starlette.__call__:96 -> errors.py:ServerErrorMiddleware.__call__:164 -> _asgi.py:ExceptionTelemetryMiddleware.__call__:164 -> _body_limit.py:AppBodyLimitMiddleware.__call__:80 -> exceptions.py:ExceptionMiddleware.__call__:63 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> asyncexitstack.py:AsyncExitStackMiddleware.__call__:18 -> routing.py:Router.__call__:683 -> routing.py:APIRouter.app:2965 -> routing.py:APIRoute.handle:1381 -> routing.py:Route.handle:289 -> routing.py:request_response.<locals>.app:179 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> routing.py:request_response.<locals>.app.<locals>.app:165 -> routing.py:get_request_handler.<locals>.app:769 -> routing.py:run_endpoint_function:388 -> target_app.py:slow_json:47 -> __init__.py:loads:371 -> decoder.py:JSONDecoder.decode:359
+
+Load summary
+Total requests: 2265
+Requests/second: 37.75
+Request errors: 0
+Status counts: /block 200=403, /cpu 200=233, /health 200=118, /leak 200=126, /ok 200=921, /slow-json 200=240, /thread-work 200=224
+Latency by route (ms):
+  /ok          p50= 239.33 p95= 383.36 p99= 441.33
+  /block       p50= 276.39 p95= 415.11 p99= 520.73
+  /slow-json   p50= 268.17 p95= 443.59 p99= 519.38
+  /cpu         p50= 315.92 p95= 513.48 p99= 539.96
+  /thread-work p50= 351.68 p95= 564.99 p99= 650.43
+  /health      p50= 224.41 p95= 408.19 p99= 502.84
+  /leak        p50= 236.83 p95= 372.78 p99= 472.41
+INFO:     Started server process [26056]
+INFO:     Waiting for application startup.
+Target app PID: 26056
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+python -m tachyonpulse attach --pid 26056 --duration 15 --format collapsed --out evidence\mystery-samples.txt
+Sampling completed; output saved to evidence\mystery-samples.txt.
+Captured 15,000 samples in 15.00 seconds
+Sample rate: 999.96 samples/sec
+Error rate: 2.49
+Collapsed stack output written to evidence\mystery-samples.txt
+python -m tachyonpulse blockers --input evidence\mystery-samples.txt --profile-only --show-stack
+Profile only. Hot leaves are unconfirmed and do not identify native calls.
+ Samples    Share  Likely blocker               Basis            Attribution
+   13924   95.20%  mystery_helpers.py:fetch_page:13 hot leaf only    loop heuristic
+  tid:16096 -> mystery_app.py:<module>:49 -> main.py:run:655 -> server.py:Server.run:86 -> runners.py:run:205 -> runners.py:Runner.run:128 -> base_events.py:BaseEventLoop.run_until_complete:717 -> base_events.py:BaseEventLoop.run_forever:688 -> base_events.py:BaseEventLoop._run_once:2079 -> events.py:Handle._run:94 -> h11_impl.py:RequestResponseCycle.run_asgi:415 -> proxy_headers.py:ProxyHeadersMiddleware.__call__:63 -> applications.py:FastAPI.__call__:1222 -> applications.py:Starlette.__call__:96 -> errors.py:ServerErrorMiddleware.__call__:164 -> _asgi.py:ExceptionTelemetryMiddleware.__call__:164 -> _body_limit.py:AppBodyLimitMiddleware.__call__:80 -> exceptions.py:ExceptionMiddleware.__call__:63 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> asyncexitstack.py:AsyncExitStackMiddleware.__call__:18 -> routing.py:Router.__call__:683 -> routing.py:APIRouter.app:2965 -> routing.py:APIRoute.handle:1381 -> routing.py:Route.handle:289 -> routing.py:request_response.<locals>.app:179 -> _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app:42 -> routing.py:request_response.<locals>.app.<locals>.app:165 -> routing.py:get_request_handler.<locals>.app:769 -> routing.py:run_endpoint_function:388 -> mystery_app.py:report:45 -> mystery_app.py:assemble_summary:40 -> mystery_helpers.py:collect_items:5 -> mystery_helpers.py:read_entries:9 -> mystery_helpers.py:fetch_page:13
+
+Load summary
+Total requests: 4322
+Requests/second: 72.01
+Request errors: 0
+Status counts: /fast-a 200=1094, /fast-b 200=1085, /fast-c 200=1034, /report 200=1109
+Latency by route (ms):
+  /fast-a      p50= 115.09 p95= 264.23 p99= 316.99
+  /fast-b      p50= 116.11 p95= 262.66 p99= 312.85
+  /fast-c      p50= 116.48 p95= 260.31 p99= 312.23
+  /report      p50= 165.91 p95= 312.76 p99= 364.00
+Review stage complete.
+Remaining children [] listeners {}
+Running -m tachyonpulse blockers --input evidence/chaotic-samples.txt
+ Samples    Share  Likely blocker               Basis            Attribution
+    4584   34.34%  time.sleep                   source line      loop heuristic
+    2558   19.16%  cpu                          CPU work         loop heuristic
+    2167   16.23%  JSONDecoder.raw_decode       JSON decode      loop heuristic
+    1605   12.02%  cpu.<locals>.<genexpr>       CPU work         loop heuristic
+      34    0.25%  JSONDecoder.raw_decode       JSON decode      loop heuristic
+       1    0.01%  JSONDecoder.decode           JSON decode      loop heuristic
+Remaining children [] listeners {}
+Running -m tachyonpulse blockers --input evidence/mystery-samples.txt
+ Samples    Share  Likely blocker               Basis            Attribution
+No matching blocker candidates.
+Remaining children [] listeners {}
+Running simulator/regression_demo/capture.py
+before PID 25268
+INFO:     Started server process [25268]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8002 (Press CTRL+C to quit)

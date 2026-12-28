@@ -1,0 +1,146 @@
+# python -m pytest tests/
+============================= test session starts =============================
+platform win32 -- Python 3.15.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: <repo>
+plugins: anyio-4.16.0
+collected 107 items
+
+tests\test_alerts.py ....                                                [  3%]
+tests\test_attach.py ...............                                     [ 17%]
+tests\test_blocker.py ......                                             [ 23%]
+tests\test_diff.py .........                                             [ 31%]
+tests\test_flamegraph.py .....                                           [ 36%]
+tests\test_live.py ...................                                   [ 54%]
+tests\test_overhead.py ...                                               [ 57%]
+tests\test_report.py ...                                                 [ 59%]
+tests\test_server.py .............................                       [ 86%]
+tests\test_target_app.py ....                                            [ 90%]
+tests\test_watchdog.py ..........                                        [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  <repo>\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 107 passed, 1 warning in 8.40s ========================
+
+# npm test (dashboard)
+
+> tachyonpulse-dashboard@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <repo>/dashboard
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  12:08:19
+   Duration  4.44s (import 48%, transform 23%, tests 19%, worker 10%)
+
+# npm run build (dashboard)
+
+> tachyonpulse-dashboard@0.0.0 build
+> vite build
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 58 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.41 kB │ gzip:   0.27 kB
+dist/assets/index-UQ3kU4OP.css    5.33 kB │ gzip:   1.81 kB
+dist/assets/index-DOc_b0qi.js   463.62 kB │ gzip: 146.71 kB
+
+✓ built in 1.34s
+
+# npm run lint (dashboard)
+
+> tachyonpulse-dashboard@0.0.0 lint
+> oxlint
+
+# python -m tachyonpulse blockers --input evidence/chaotic-samples.txt
+ Samples    Share  Likely blocker               Basis            Attribution
+    5353   39.25%  time.sleep                   source line      loop heuristic
+    2253   16.52%  cpu                          CPU work         loop heuristic
+    2016   14.78%  JSONDecoder.raw_decode       JSON decode      loop heuristic
+    1334    9.78%  cpu.<locals>.<genexpr>       CPU work         loop heuristic
+
+# python -m tachyonpulse blockers --input evidence/mystery-samples.txt --profile-only
+Profile only. Hot leaves are unconfirmed and do not identify native calls.
+ Samples    Share  Likely blocker               Basis            Attribution
+   13550   92.44%  mystery_helpers.py:fetch_page:13 hot leaf only    loop heuristic
+
+# python -m tachyonpulse diff evidence/demo-before.txt evidence/demo-after.txt
+Samples: 17490 before, 18343 after
+
+Regressions (1)
+ Before    After      Change      Samples A/B    Function
+  35.08%   63.21%   +28.13 pp    6136/11595    compute_score
+
+Improvements (4)
+ Before    After      Change      Samples A/B    Function
+  23.62%   15.37%    -8.25 pp    4132/2820     render_page.<locals>.<genexpr>
+  16.79%    9.59%    -7.20 pp    2937/1759     JSONEncoder.encode
+   6.76%    0.87%    -5.89 pp    1182/159      IocpProactor._poll
+   7.15%    4.02%    -3.13 pp    1251/737      render_page
+
+New (15)
+ Before    After      Change      Samples A/B    Function
+   0.00%    0.02%    +0.02 pp       0/3        get_logger_provider (within noise)
+   0.00%    0.01%    +0.01 pp       0/2        ContextVarsRuntimeContext.get_current (within noise)
+   0.00%    0.01%    +0.01 pp       0/2        responses.py:JSONResponse.__init__:-1 (within noise)
+   0.00%    0.01%    +0.01 pp       0/2        _get_request_telemetry (within noise) (inclusive)
+   0.00%    0.01%    +0.01 pp       0/2        get_current (within noise) (inclusive)
+   0.00%    0.01%    +0.01 pp       0/2        get_value (within noise) (inclusive)
+   0.00%    0.01%    +0.01 pp       0/1        <frozen os>:_Environ.__getitem__:729 (within noise)
+   0.00%    0.01%    +0.01 pp       0/1        Event.__init__ (within noise)
+   0.00%    0.01%    +0.01 pp       0/1        Server._serve (within noise)
+   0.00%    0.01%    +0.01 pp       0/1        _ProactorBasePipeTransport.get_write_buffer_size (within noise)
+
+Removed (28)
+ Before    After      Change      Samples A/B    Function
+   0.03%    0.00%    -0.03 pp       5/0        ConnectionState._fire_state_triggered_transitions (within noise)
+   0.02%    0.00%    -0.02 pp       3/0        H11Protocol.on_response_complete (within noise)
+   0.02%    0.00%    -0.02 pp       3/0        _is_async_gen_callable (within noise)
+   0.01%    0.00%    -0.01 pp       2/0        BaseEventLoop.time (within noise)
+   0.01%    0.00%    -0.01 pp       2/0        ConnectionState.process_event (within noise)
+   0.01%    0.00%    -0.01 pp       2/0        Event.set (within noise)
+   0.01%    0.00%    -0.01 pp       2/0        _OverlappedFuture.set_result (within noise)
+   0.01%    0.00%    -0.01 pp       2/0        _unconfigured (within noise)
+   0.01%    0.00%    -0.01 pp       2/0        cast (within noise)
+   0.01%    0.00%    -0.01 pp       2/0        unquote (within noise)
+
+# python -m tachyonpulse report --input evidence/chaotic-samples.txt --out snapshots/fallback-test.html
+Saved snapshots\fallback-test.html (26,193 bytes). Review private data before sharing.
+
+# Chrome with Playwright offline=true. Fields: online, title, text length, SVG rectangles, buttons, freeze, compute_score, then errors and non-file requests.
+report-chaotic [
+  false,
+  'Performance report · chaotic-samples.txt',
+  9053,
+  0,
+  157,
+  false,
+  false
+] []
+report-diff [
+  false,
+  'Profile comparison · demo-before.txt',
+  32227,
+  0,
+  525,
+  false,
+  true
+] []
+report-hung [
+  false,
+  'Performance report · chaotic-samples.txt',
+  17767,
+  0,
+  157,
+  true,
+  false
+] []
+demo-diff [ false, 'TachyonPulse comparison', 18750, 154, 0, false, true ] []

@@ -4,21 +4,35 @@ A slow API can spend most of its time waiting. I built a Windows tool to see whe
 
 ## What the experiments support
 
+**December 28 checkpoint.** [Current evidence](../evidence/final/README.md) includes 107 Python tests, four dashboard tests, production build, offline rendering, fresh captures, an audit and Live timestamps. Older experiments are linked for context.
+
 | Claim | Status | Evidence and interpretation |
 | --- | --- | --- |
-| Attach to a running service without changing its code | Verified | [Attach trial](day2-attach-target.md) and [folded output](../evidence/stacks.txt). The external profiler and target used matching Python versions. |
-| Profiling costs less than 2% throughput | Not verified | [Audit](mid-review.md) measured 597.32 baseline and 628.47 profiled requests/s. Apparent loss was −5.21% with 3.50% control noise. This cannot establish a speedup or an upper bound. [Live](week3-live-notes.md) measured 725.15 to 705.12 requests/s, a 2.76% loss. |
-| Locate a blocking event-loop call | Partly verified | [Chaotic capture](../evidence/chaotic-samples.txt) places 5,353 of 13,638 samples at block:40. The detector associates this with sleep through source inspection and a loop heuristic. |
-| Identify a hidden time.sleep from stacks alone | Not verified | [Blind trial](mid-review.md) located fetch_page:13 at 92.44%. The native sleep was absent. Reading the helper confirmed the cause. |
-| Detect a regression between commits | Partly verified | [Controlled versions](week3-diff-notes.md) tripled loop work. compute_score self share grew from 35.08% to 63.21% (+28.13 percentage points). Users supply two comparable captures. There is no automatic Git bisect or proof of latency change. |
-| Stream every two seconds | Partly verified | [Timing](../evidence/live-timing.json) shows 27 gaps averaging 2.251396 s. Each capture lasts two seconds. Startup and detach add time. [Live notes](week3-live-notes.md) record reconnecting after a restart. |
-| Share work per PID and retain rolling history | Verified | [Session tests](../tests/test_live.py) and [two-client experiment](week3-live-notes.md). The 30-second view includes completed windows with gaps. |
-| Alert on sustained blocking | Verified | [Experiment](week4-notes.md) at 20% for two consecutive windows alerted after about 5.3 s. Three quiet windows clear it. [Rule tests](../tests/test_alerts.py) |
-| Save one snapshot per health outage | Verified | [Two 25-second freezes](week4-notes.md) produced one incident each, saved after 7.45 and 5.02 seconds. [Thread dump](../evidence/hung-sample.txt) shows freeze:37. |
+| Attach to a running service without changing its code | Verified | [Administrator run](../evidence/final/administrator.txt) attached externally to PIDs 8 and 26056. Each 15 s capture requested 15,000 samples. Profiler error rates were 11.01% and 2.49%. |
+| Profiling costs less than 2% throughput | Not verified | [All rounds](../evidence/final/audit.md) averaged 808.80 baseline and 836.73 profiled requests/s. Signed loss was −3.45% with 5.27% A/A variation. The control variation exceeds the goal. |
+| Locate a blocking event-loop call | Partly verified | [Chaotic capture](../evidence/final/chaotic-samples.txt) places 4,584 of 13,349 samples at block:40 (34.34%). The source line identifies time.sleep. Loop attribution remains heuristic. |
+| Identify a hidden time.sleep from stacks alone | Not verified | [Mystery replay](../evidence/final/analysis.txt) found no named blocker. Profile-only ranked fetch_page:13 at 13,924 of 14,626 samples (95.20%). The native sleep is absent. |
+| Detect a regression between commits | Partly verified | [Two controlled versions](../evidence/final/analysis.txt) produced 17,436 and 18,288 valid samples. compute_score rose from 35.44% to 62.30% (+26.86 percentage points). This checks relative share between supplied versions, without automatic commit selection or latency attribution. |
+| Stream every two seconds | Partly verified | [29 windows](../evidence/final/live.jsonl) spanned 61.697 s. The 28 server timestamp gaps averaged 2.203 s (about 2.17–2.23 s). The requested two seconds covers sampling only. Browser latency was not measured. |
+| Share work per PID and retain rolling history | Partly verified | [Session tests](../tests/test_live.py) and [two-client experiment](week3-live-notes.md). The 30-second view includes completed windows with gaps. |
+| Alert on sustained blocking | Verified | [Live events](../evidence/final/live.jsonl) show time.sleep active at window 2. Load ended by window 17 and the alert cleared at window 19. No rejected rows were reported. |
+| Save one snapshot per health outage | Partly verified | [Two 25-second freezes](week4-notes.md) produced one incident each, saved after 7.45 and 5.02 seconds. [Thread dump](../evidence/hung-sample.txt) shows freeze:37. |
 | Find every stuck worker by polling health | Not verified | [Worker test](week4-notes.md) kept health green while a worker waited on a lock. Inspect all threads separately. |
-| Search and export Single, Compare and Live | Verified | [Browser observations](../evidence/day15-checks.md), [search tests](../dashboard/src/lib/filterTree.test.js) and [HTML tests](../tests/test_report.py). The standalone graph uses inline JavaScript with zoom and reset. |
-| Install and build from scratch | Verified | [Clean clone log](../evidence/day15-checks.md). New Python 3.15 environment, pip check, 107 Python tests, npm install, four dashboard tests, lint and production build passed. No manual dependency edits. |
+| Search and export Single, Compare and Live | Partly verified | [Browser observations](../evidence/day15-checks.md), [search tests](../dashboard/src/lib/filterTree.test.js) and [HTML tests](../tests/test_report.py). The standalone graph uses inline JavaScript with zoom and reset. |
+| Install and build from scratch | Partly verified | [Clean clone log](../evidence/day15-checks.md). New Python 3.15 environment, pip check, 107 Python tests, npm install, four dashboard tests, lint and production build passed. No manual dependency edits. |
 | Run the demo and stop its children | Partly verified | [Demo log](../evidence/demo-check.txt). Interactive input stalled and closing the original supervisor left services behind. Recovery succeeded. Timed shutdown checked 17 processes and left none. Keypress shutdown remains unconfirmed. |
+| Render reports offline | Verified | All four local HTML pages rendered with Chrome offline. No external requests or page exceptions were observed. Report tests passed. |
+
+## Final verification checklist
+
+Run from the checkout root using the project environment. The private review runner uses an isolated source export with empty evidence paths, leaving historical measurements intact.
+
+- **Audit and attach.** Run `python scripts/day10.py all` inside the export. Keep smoke, default and any conditional 250 Hz JSON, including all controls. Inspect both 15 s captures with `python -m tachyonpulse blockers --input evidence/chaotic-samples.txt` and the equivalent mystery file. Compare profile-only output with the source lines.
+- **Regression.** Run `python simulator/regression_demo/capture.py` and `python -m tachyonpulse diff evidence/demo-before.txt evidence/demo-after.txt`. Check compute_score direction, sample counts and noise labels.
+- **Live.** Subscribe to /ws/live on the target PID using the default server. Record at least 60 s of server timestamps, sequence numbers and alerts. Use 35 s of /ok and /block traffic then idle. Inspect successive gaps and active to cleared transitions. Run `python -m pytest tests/test_live.py tests/test_alerts.py` for sharing and history.
+- **Watchdog and cleanup.** In two fresh Administrator terminals run `.\scripts\demo.ps1` separately, choose Y, check freeze:37 in the new dump, recovery, PID list and free ports after each exit. Compare healthy worker behavior separately before making any stuck-thread claim.
+- **Reports and UI.** Check offline rendering, run `python -m pytest tests/test_report.py tests/test_server.py` and dashboard `npm test`. Exercise filter, reload and export in Single, Compare and Live before claiming full browser coverage.
+- **Install.** Clone the final commit into a new folder, create a Python 3.15 venv, install requirements, run pip check and pytest, then npm install, test, lint and build in dashboard.
 
 ## Review walkthrough
 
@@ -37,7 +51,7 @@ A slow API can spend most of its time waiting. I built a Windows tool to see whe
 - [Watchdog](../tachyonpulse/watchdog.py) waits for repeated failures, recovery and a cooldown to reduce false alarms and duplicate dumps. Thread and async views are sequential, so the async view can miss the sleep.
 - [Local API](../tachyonpulse/server/app.py) restricts browser origins. Process lists and stack data are sensitive. Keep it on loopback and redact exports before sharing.
 
-## Failures and next steps
+## What I would do next
 
 Results cover one Windows machine. A shared load client approached saturation. The [first live benchmark](../evidence/live-overhead-incomplete.json) stopped on malformed data. After the parser fix, six invalid rows were excluded across 45 windows. Missing observations, short captures and heuristic matches can bias conclusions. The [early CLI notes](day4-cli-notes.md) and [sampling audit](mid-review.md) give the historical context.
 

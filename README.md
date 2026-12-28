@@ -1,5 +1,7 @@
 # TachyonPulse
 
+**December 28 verification in progress.** The [current checks](evidence/final/README.md) cover tests, the dashboard build, offline rendering and saved captures. Live features and installation instructions below describe earlier trials. See the [review checklist](docs/final-review.md#final-verification-checklist) for pending confirmations and the [fallback](docs/fallback.md) for a recorded demonstration.
+
 TachyonPulse helps you investigate slow or unresponsive Python services on Windows. Attach to a running process, see which call paths appear most often, compare two captures, or save a stack dump when a health check stops responding. The target needs no instrumentation.
 
 ![Live alert with the blocking frame selected](evidence/live-alert.png)
@@ -79,6 +81,8 @@ watchdog.py → health checks → thread and async dumps → snapshots/ → API
 The CLI lives in `tachyonpulse/cli.py`. See `scripts/` for demo and capture helpers, `benchmarks/` for measurements, `tests/` for Python checks and `dashboard/src/lib/` for search tests. [Final review](docs/final-review.md) connects the design to the saved results.
 
 ## Limits and safe use
+
+The [December 28 audit](evidence/final/audit.md) measured 808.80 baseline and 836.73 profiled requests/s at 1 kHz. Apparent loss was −3.45%, with 5.27% variation between unprofiled controls. Neither a speedup nor overhead below 2% is established. Ten workers alternated /ok and /health on the same Windows laptop as the server. After a 10 s warm-up, six baseline/profiled pairs and four control pairs reversed order on alternating rounds, with 30 s per arm. Client CPU reached 99.2% of one logical processor. This limited workload cannot predict production overhead. The separate [historical Live experiment](docs/week3-live-notes.md) measured 2.76% loss.
 
 - Windows only in testing, on one machine. External sampling can miss short calls. Percentages describe observations, not exact durations. **Overhead below 2% remains unverified.**
 - Blocker detection is heuristic. The simulator sleep label uses local source. A hidden call can appear only as its caller. Health checks can miss stuck workers.

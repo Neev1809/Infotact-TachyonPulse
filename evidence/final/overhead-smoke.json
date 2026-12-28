@@ -1,0 +1,102 @@
+{
+  "pid": 8,
+  "seconds": 10,
+  "rounds": 2,
+  "controls": 2,
+  "sampling_rate": null,
+  "output": "evidence/overhead-smoke.json",
+  "concurrency": 10,
+  "smoke": true,
+  "warmup_seconds": 10,
+  "routes": [
+    "/ok",
+    "/health"
+  ],
+  "ab": [
+    {
+      "baseline": {
+        "rps": 756.6329523896188,
+        "requests": 7573,
+        "elapsed": 10.008815999994113,
+        "client_cpu_pct": 98.4
+      },
+      "profiled": {
+        "rps": 720.6482082309653,
+        "requests": 7215,
+        "elapsed": 10.011819799998193,
+        "client_cpu_pct": 98.6
+      }
+    },
+    {
+      "profiled": {
+        "rps": 707.7236086612754,
+        "requests": 7083,
+        "elapsed": 10.008144300001732,
+        "client_cpu_pct": 99.0
+      },
+      "baseline": {
+        "rps": 829.3055372049885,
+        "requests": 8299,
+        "elapsed": 10.007168199997977,
+        "client_cpu_pct": 99.5
+      }
+    }
+  ],
+  "aa": [
+    {
+      "control1": {
+        "rps": 876.0422591596679,
+        "requests": 8765,
+        "elapsed": 10.005225099994277,
+        "client_cpu_pct": 98.5
+      },
+      "control2": {
+        "rps": 825.6547689562244,
+        "requests": 8265,
+        "elapsed": 10.010237100002996,
+        "client_cpu_pct": 99.7
+      }
+    },
+    {
+      "control2": {
+        "rps": 766.7182525261574,
+        "requests": 7673,
+        "elapsed": 10.007587499996589,
+        "client_cpu_pct": 99.6
+      },
+      "control1": {
+        "rps": 743.5169177784388,
+        "requests": 7439,
+        "elapsed": 10.00515230000019,
+        "client_cpu_pct": 98.7
+      }
+    }
+  ],
+  "summary": {
+    "ab": {
+      "baseline": {
+        "mean_rps": 792.9692447973036,
+        "stdev_rps": 51.3872775293024
+      },
+      "profiled": {
+        "mean_rps": 714.1859084461204,
+        "stdev_rps": 9.139071999848474
+      },
+      "difference_pct": 9.9352322764197
+    },
+    "aa": {
+      "control1": {
+        "mean_rps": 809.7795884690534,
+        "stdev_rps": 93.70956756972924
+      },
+      "control2": {
+        "mean_rps": 796.1865107411909,
+        "stdev_rps": 41.67441042721279
+      },
+      "difference_pct": 1.6786145170145814
+    },
+    "noise_pct": 1.6786145170145814,
+    "interpretation": "Measured degradation is at least 2%. Compare a lower sampling rate.",
+    "peak_client_cpu_pct": 99.7
+  }
+}

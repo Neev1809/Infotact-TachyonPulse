@@ -1,5 +1,7 @@
 # Evidence index
 
+For the December 28 checks see [final verification](final/README.md). The [offline pack](fallback/README.md) groups the recorded demo materials.
+
 Dates refer to the December 2026 project record. Open the HTML files locally after downloading them. Profiles describe the workload used for each capture. The reviewed dump examples omit personal home paths. Private working snapshots and the early binary pstats file stay out of the checkout.
 
 | Date | File | How it was produced and what to inspect |

@@ -1,0 +1,57 @@
+# python -m tachyonpulse blockers --input evidence/final/chaotic-samples.txt
+ Samples    Share  Likely blocker               Basis            Attribution
+    4584   34.34%  time.sleep                   source line      loop heuristic
+    2558   19.16%  cpu                          CPU work         loop heuristic
+    2167   16.23%  JSONDecoder.raw_decode       JSON decode      loop heuristic
+    1605   12.02%  cpu.<locals>.<genexpr>       CPU work         loop heuristic
+      34    0.25%  JSONDecoder.raw_decode       JSON decode      loop heuristic
+       1    0.01%  JSONDecoder.decode           JSON decode      loop heuristic
+
+# python -m tachyonpulse blockers --input evidence/final/mystery-samples.txt
+ Samples    Share  Likely blocker               Basis            Attribution
+No matching blocker candidates.
+
+# python -m tachyonpulse blockers --input evidence/final/mystery-samples.txt --profile-only
+Profile only. Hot leaves are unconfirmed and do not identify native calls.
+ Samples    Share  Likely blocker               Basis            Attribution
+   13924   95.20%  mystery_helpers.py:fetch_page:13 hot leaf only    loop heuristic
+
+# python -m tachyonpulse diff evidence/final/demo-before.txt evidence/final/demo-after.txt
+Samples: 17436 before, 18288 after
+
+Regressions (1)
+ Before    After      Change      Samples A/B    Function
+  35.44%   62.30%   +26.86 pp    6179/11393    compute_score
+
+Improvements (4)
+ Before    After      Change      Samples A/B    Function
+  24.78%   14.93%    -9.84 pp    4320/2731     render_page.<locals>.<genexpr>
+  16.18%    9.44%    -6.74 pp    2822/1727     JSONEncoder.encode
+   5.68%    1.57%    -4.11 pp     990/287      IocpProactor._poll
+   7.50%    4.41%    -3.08 pp    1307/807      render_page
+
+New (21)
+ Before    After      Change      Samples A/B    Function
+   0.00%    0.03%    +0.03 pp       0/6        H11Protocol.on_response_complete (within noise)
+   0.00%    0.01%    +0.01 pp       0/2        <unreadable frame> (within noise)
+   0.00%    0.01%    +0.01 pp       0/1        <frozen os>:_Environ.__getitem__:726 (within noise)
+   0.00%    0.01%    +0.01 pp       0/1        BodyWriter.__call__ (within noise)
+   0.00%    0.01%    +0.01 pp       0/1        Connection._clean_up_response_headers_for_sending (within noise)
+   0.00%    0.01%    +0.01 pp       0/1        Connection.they_are_waiting_for_100_continue (within noise)
+   0.00%    0.01%    +0.01 pp       0/1        H11Protocol._get_upgrade (within noise)
+   0.00%    0.01%    +0.01 pp       0/1        HTTPConnection.cookies (within noise)
+   0.00%    0.01%    +0.01 pp       0/1        HTTPConnection.headers (within noise)
+   0.00%    0.01%    +0.01 pp       0/1        IocpProactor._register_with_iocp (within noise)
+
+Removed (11)
+ Before    After      Change      Samples A/B    Function
+   0.01%    0.00%    -0.01 pp       2/0        ConnectionState._fire_state_triggered_transitions (within noise)
+   0.01%    0.00%    -0.01 pp       2/0        _get_request_telemetry (within noise)
+   0.01%    0.00%    -0.01 pp       2/0        _obsolete_line_fold (within noise)
+   0.01%    0.00%    -0.01 pp       2/0        has_expect_100_continue (within noise)
+   0.01%    0.00%    -0.01 pp       1/0        Connection.our_state (within noise)
+   0.01%    0.00%    -0.01 pp       1/0        _body_limit.py:AppBodyLimitMiddleware.__call__:-1 (within noise)
+   0.01%    0.00%    -0.01 pp       1/0        _exception_handler.py:wrap_app_handling_exceptions.<locals>.wrapped_app.<locals>.sender:-1 (within noise)
+   0.01%    0.00%    -0.01 pp       1/0        errors.py:ServerErrorMiddleware.__call__.<locals>._send:-1 (within noise)
+   0.01%    0.00%    -0.01 pp       1/0        jsonable_encoder (within noise)
+   0.01%    0.00%    -0.01 pp       1/0        request_params_to_args (within noise)
