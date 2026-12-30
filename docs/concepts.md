@@ -22,7 +22,7 @@ A native function can keep a stable reference to its stack frame. A profiler can
 
 ## How much does sampling cost?
 
-In the [live experiment](week3-live-notes.md), throughput fell 2.76%. The [formal audit](mid-review.md) had 3.50% variation between unprofiled controls. Neither establishes the under-2% target. A lower sample rate can miss short calls and repeated attachment adds gaps.
+The [earlier Live experiment](week3-live-notes.md) measured 2.76% throughput loss. The [Day 10 audit](mid-review.md) had 3.50% variation between controls. In the [final audit](../evidence/final/audit.md) the measured loss was −3.45% and control variation was 5.27%. That variation means we cannot claim a speedup or overhead below 2%. A lower sample rate can miss short calls and repeated attachment adds gaps.
 
 ## How do I read a flamegraph?
 
