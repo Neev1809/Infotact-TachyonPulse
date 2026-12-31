@@ -114,7 +114,8 @@ The [December 28 audit](evidence/final/audit.md) measured 808.80 baseline and 83
 - Windows only in testing, on one machine. External sampling can miss short calls. Percentages describe observations, not exact durations. **Overhead below 2% remains unverified.**
 - Blocker detection is heuristic. The simulator sleep label uses local source. A hidden call can appear only as its caller. Health checks can miss stuck workers.
 - A supervisor capture can miss request workers. All-thread counts include idle workers. Generator and JSON candidates can be harmless. The optional Waitress test saved its thread dump but CPython could not read an asyncio section. See [the exact failure](docs/realistic-targets.md). The executor experiment raised no loop candidate in that run.
-- History can drop windows under backpressure or disk failure. Live continues. Only the source checkout contains the simulator file used for source-assisted sleep labels.
+- History keeps up to seven days within 500 MB. The [20-minute trial](docs/history-design.md) projected about 7.3 hours at that workload. History can drop windows under backpressure or disk failure. Live continues.
+- Only the source checkout contains the simulator file used for source-assisted sleep labels.
 - Keep the service on loopback. WebSockets check the browser Origin against the local dashboard allowlist. This provides no user authentication. Only profile processes you are authorized to inspect.
 - Reports, URLs, screenshots and dumps can expose names, source lines and paths. Review before sharing. Raw snapshots stay local.
 
