@@ -12,6 +12,7 @@ from tachyonpulse.blocker.detector import find_blockers
 from tachyonpulse.flamegraph import folded_to_tree, parse_folded
 from tachyonpulse.sampler.attach import build_attach_command, is_admin
 from tachyonpulse.server.alerts import Alerts
+from tachyonpulse.history import Writer
 
 
 def live_rows(path):
@@ -67,7 +68,8 @@ def view(rows):
 
 
 class LiveSession:
-    def __init__(self, pid, sampler, interval=2, rolling=30):
+    def __init__(self, pid, sampler, interval=2, rolling=30, history=None):
+        self.writer = Writer(history, pid) if history else None
         self.pid = pid
         self.sample = sampler
         self.interval = interval
@@ -96,10 +98,14 @@ class LiveSession:
     async def run(self):
         loop = asyncio.get_running_loop()
         seq = 0
+        writing = asyncio.create_task(self.writer.run()) if self.writer else None
         try:
             while True:
                 start = loop.time()
+                started = datetime.now(UTC)
                 rows = await self.sample(self.interval)
+                if self.writer:
+                    self.writer.submit(started, self.interval, rows)
                 now = loop.time()
                 self.windows.append((now, rows))
                 while self.windows[0][0] <= now - self.rolling:
@@ -117,6 +123,10 @@ class LiveSession:
             self.publish({"type": "ended", "message": f"PID {self.pid} exited or was not found."})
         except Exception as exc:  # noqa: BLE001 - notify all subscribers when the sampler task fails
             self.publish({"type": "error", "message": str(exc) or type(exc).__name__})
+        finally:
+            if writing:
+                await self.writer.queue.put(None)
+                await writing
 
 
 class Sessions:
@@ -125,6 +135,7 @@ class Sessions:
         self.factory, self.interval, self.rolling = factory, interval, rolling
         self.limit, self.clients = limit, clients
         self.active = {}
+        self.history = None
         self.threshold, self.consecutive = 20, 2
         self.lock = asyncio.Lock()
 
@@ -134,7 +145,7 @@ class Sessions:
             if session is None:
                 if len(self.active) >= self.limit:
                     raise ValueError("Live session limit reached.")
-                session = LiveSession(pid, self.factory(pid), self.interval, self.rolling)
+                session = LiveSession(pid, self.factory(pid), self.interval, self.rolling, self.history)
                 self.active[pid] = session
             elif session.task.done():
                 raise ValueError("Session ended. Retry after disconnect.")
