@@ -1,5 +1,7 @@
 # TachyonPulse
 
+[![CI](https://github.com/Neev1809/Infotact-TachyonPulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Neev1809/Infotact-TachyonPulse/actions/workflows/ci.yml)
+
 **Day 20.** See the [current status](docs/status-audit.md), [realistic workload results](docs/realistic-targets.md) and [architecture](docs/architecture.md). The [December 28 review](docs/final-review.md) describes the earlier frozen release. For a recorded demonstration see the [fallback walkthrough](docs/fallback.md).
 
 TachyonPulse helps you investigate slow or unresponsive Python services on Windows. Attach to a running process, see which call paths appear most often, compare two captures, or save a stack dump when a health check stops responding. The target needs no instrumentation.
@@ -103,7 +105,7 @@ The CLI lives in `tachyonpulse/cli.py`. See `scripts/` for demo and capture help
 
 ## Automated checks
 
-[GitHub Actions](.github/workflows/ci.yml) requests Python 3.15 on Windows with prerelease fallback and a separate Node 22 dashboard job. Push and pull request checks run tests, lint and the production build. Privileged and real-process tests are excluded from hosted Python checks. No hosted success is claimed here.
+[GitHub Actions](.github/workflows/ci.yml) requests Python 3.15 on Windows with prerelease fallback and a separate Node 22 dashboard job. Push and pull request checks run tests, lint and the production build. Privileged and real-process tests are excluded from hosted Python checks. [Both Windows jobs passed on 2e20b4c](https://github.com/Neev1809/Infotact-TachyonPulse/actions/runs/52981067842).
 
 ## Limits and safe use
 

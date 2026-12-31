@@ -12,7 +12,7 @@ The checkout at 96c4777 contained no earlier status audit or brief-compliance fi
 | Snapshot | Partial | All five manual thread views worked. Waitress exposed no asyncio section. No new automatic outage occurred. [Earlier freeze](../evidence/final/watchdog.txt) tested automatic capture. |
 | Report | Works | Each workload report opened with networking disabled. Escaping and offline tests retained. |
 | History | Works locally | [Store](history-design.md), tests for failure, retention, size, invalid queries, SQL injection and range comparisons. Recording requires opt-in. |
-| CI | Hosted result unconfirmed | Workflow defined for pushes and pull requests. Local commands exercised. A badge requires confirmed hosted success. |
+| CI | Works | [Windows run on 2e20b4c](https://github.com/Neev1809/Infotact-TachyonPulse/actions/runs/52981067842) passed Python and dashboard jobs. Administrator-only experiments remain separate. |
 | Earlier labelled detector set | Missing | Day 18 study pages were present but no labelled corpus. Kept the existing detector tests and added [new samples](../tests/data/day20). |
 | Portability | Unverified | Windows and CPython 3.15.3 only. |
 | Throughput cost below 2% | Unverified | [Control noise](../evidence/final/audit.md) exceeded the target. Storage measurements do not replace that experiment. |
