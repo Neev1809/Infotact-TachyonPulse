@@ -17,7 +17,7 @@ from benchmarks.overhead import measure, summarize
 async def watch(pid, seconds, ready=None):
     rows = []
     async with connect(f"ws://127.0.0.1:8100/ws/live?pid={pid}",
-                       origin="http://localhost:5173", proxy=None, max_size=32 << 20) as ws:
+                       origin="http://localhost:8100", proxy=None, max_size=32 << 20) as ws:
         while True:
             msg = json.loads(await asyncio.wait_for(ws.recv(), 20))
             if msg["type"] == "status":

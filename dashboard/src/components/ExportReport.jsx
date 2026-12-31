@@ -20,7 +20,7 @@ export default function ExportReport({ tree, ...source }) {
   async function download() {
     setStatus('Preparing…')
     try {
-      const response = await fetch('http://127.0.0.1:8100/api/report', {
+      const response = await fetch('/api/report', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(tree ? { ...source, rows: folded(tree) } : source)
       })

@@ -19,6 +19,8 @@ from fastapi import (
 )
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
+from starlette.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StaticError
 from pydantic import BaseModel, ConfigDict, Field
 
 from tachyonpulse.blocker.detector import find_blockers
@@ -28,11 +30,19 @@ from tachyonpulse.report import build_report
 from tachyonpulse.server.live import Sessions
 from tachyonpulse.watchdog import NAME
 
-EVIDENCE = Path(__file__).resolve().parents[2] / "evidence"
+EVIDENCE = Path.cwd() / "evidence"
+DIST = Path(__file__).resolve().parents[1] / "static"
+if not DIST.is_dir():
+    DIST = Path(__file__).resolve().parents[2] / "dashboard" / "dist"
 SNAPSHOTS = EVIDENCE.parent / "snapshots"
 app = FastAPI(title="TachyonPulse profiles")
 app.state.sessions = Sessions()
-app.state.origins = os.getenv("TACHYON_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+def origins(port):
+    local = [f"http://{host}:{port}" for host in ("127.0.0.1", "localhost")]
+    return local + [s.strip() for s in os.getenv("TACHYON_ORIGINS", "").split(",") if s.strip()]
+
+
+app.state.origins = origins(8100)
 app.state.allow_missing_origin = os.getenv("TACHYON_ALLOW_MISSING_ORIGIN") == "1"
 app.add_middleware(
     CORSMiddleware,
@@ -251,3 +261,20 @@ async def live(socket: WebSocket):
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
             await sessions.leave(pid, queue)
+
+
+@app.get("/{path:path}", include_in_schema=False)
+async def dashboard(path: str, request: Request):
+    if path.split("/", 1)[0] in {"api", "ws"}:
+        raise HTTPException(404)
+    if ".." in path.split("/") or any(ch in path for ch in ("\\", ":", "\0")):
+        raise HTTPException(400, "Invalid dashboard path.")
+    if not (DIST / "index.html").is_file():
+        raise HTTPException(503, "Build dashboard with npm run build and reinstall the package.")
+    static = StaticFiles(directory=DIST)
+    try:
+        return await static.get_response(path or "index.html", request.scope)
+    except StaticError as exc:
+        if exc.status_code != 404 or path.startswith("assets/"):
+            raise
+        return await static.get_response("index.html", request.scope)

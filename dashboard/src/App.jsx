@@ -8,7 +8,7 @@ import Live from './components/Live'
 import Snapshots from './components/Snapshots'
 
 async function request(path, signal) {
-  const response = await fetch('http://localhost:8100/api/' + path, { signal })
+  const response = await fetch('/api/' + path, { signal })
   if (!response.ok) throw new Error((await response.json()).detail)
   return response.json()
 }

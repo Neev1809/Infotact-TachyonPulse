@@ -43,6 +43,8 @@ def build_parser() -> argparse.ArgumentParser:
     watch.add_argument("--out", type=Path, default=Path("snapshots"))
     watch.add_argument("--allow-remote", action="store_true")
     serve = commands.add_parser("serve", help="Serve profiles on http://127.0.0.1:8100")
+    serve.add_argument("--port", type=int, default=8100)
+    serve.add_argument("--open", action="store_true")
     serve.add_argument("--interval", type=int, choices=range(1, 11), default=2)
     serve.add_argument("--alert-threshold", type=float, default=20)
     serve.add_argument("--alert-consecutive", type=positive_duration, default=2)
@@ -150,7 +152,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             import uvicorn
 
             from tachyonpulse.sampler.attach import is_admin
-            from tachyonpulse.server.app import app
+            from tachyonpulse.server.app import DIST, app, origins
+            if not 1 <= args.port <= 65535:
+                parser.error("Invalid port")
+            app.state.origins[:] = origins(args.port)
+            if not (DIST / "index.html").is_file():
+                print("Dashboard unavailable. Run npm run build in dashboard and reinstall.", flush=True)
             if not args.interval <= args.rolling_seconds <= 120:
                 parser.error("--rolling-seconds must be between --interval and 120")
             if not is_admin():
@@ -161,7 +168,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             app.state.sessions.threshold = args.alert_threshold
             app.state.sessions.consecutive = args.alert_consecutive
             app.state.sessions.rolling = args.rolling_seconds
-            uvicorn.run(app, host="127.0.0.1", port=8100, ws_max_size=1024)
+            if args.open:
+                import webbrowser
+                from threading import Timer
+                Timer(1, webbrowser.open, args=(f"http://127.0.0.1:{args.port}/",)).start()
+            uvicorn.run(app, host="127.0.0.1", port=args.port, ws_max_size=1024)
             return 0
         if args.command == "blockers":
             if not 0 <= args.threshold_pct <= 100:

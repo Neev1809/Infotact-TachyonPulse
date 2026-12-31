@@ -48,7 +48,9 @@ export default function Live({ request, failure }) {
     function open() {
       const params = new URLSearchParams({pid: target})
       if (threshold !== '') params.set('threshold', threshold)
-      socket = new WebSocket('ws://127.0.0.1:8100/ws/live?' + params)
+      const url = new URL('/ws/live?' + params, window.location.href)
+      url.protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+      socket = new WebSocket(url)
       socket.onmessage = event => {
         if (disposed) return
         const data = JSON.parse(event.data)

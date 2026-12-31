@@ -129,6 +129,8 @@ def run():
     try:
         say(f"Demo supervisor PID {psutil.Process().pid}")
         target = start("target", [python, "simulator/target_app.py"], 8000)
+        import os
+        os.environ["TACHYON_ORIGINS"] = "http://localhost:5173"
         start("backend", [python, "-m", "tachyonpulse", "serve"], 8100)
         start("dashboard", [shutil.which("node.exe"), "node_modules/vite/bin/vite.js",
                             "--host", "localhost", "--port", "5173", "--strictPort"], 5173, "dashboard")
