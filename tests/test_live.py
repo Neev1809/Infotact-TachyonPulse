@@ -151,6 +151,7 @@ def test_drop_and_expiry():
     asyncio.run(asyncio.wait_for(check(), 3))
 
 
+@pytest.mark.live_process
 def test_disconnect_reaps_real_child(client, monkeypatch, tmp_path):
     marker = tmp_path / "pid"
     def command(*args):

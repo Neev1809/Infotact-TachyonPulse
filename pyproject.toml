@@ -19,3 +19,9 @@ tachyonpulse = "tachyonpulse.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["tachyonpulse*"]
+
+[tool.pytest.ini_options]
+markers = [
+    "needs_admin: requires Windows Administrator privileges",
+    "live_process: starts or inspects a real process rather than a fake sampler",
+]
