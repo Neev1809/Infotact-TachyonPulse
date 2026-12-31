@@ -17,3 +17,11 @@ def test_listeners(monkeypatch, capsys):
     assert not list(listeners(8100))
     with pytest.raises(ValueError):
         list(listeners(65536))
+
+
+def test_unavailable_listener_table(monkeypatch, capsys):
+    def unavailable(kind):
+        raise RuntimeError("GetExtendedTcpTable failed")
+    monkeypatch.setattr(psutil, "net_connections", unavailable)
+    assert main(["find", "--port", "8100"]) == 1
+    assert "Cannot read the local TCP listener table" in capsys.readouterr().out
