@@ -1,6 +1,6 @@
 # TachyonPulse
 
-**December 28 verification.** The [review table](docs/final-review.md) distinguishes measured results from limitations. The [automatic rehearsal](evidence/final/watchdog.txt) caught the simulated freeze and confirmed recovery. For a recorded demonstration see the [fallback walkthrough](docs/fallback.md).
+**Day 20.** See the [current status](docs/status-audit.md), [realistic workload results](docs/realistic-targets.md) and [architecture](docs/architecture.md). The [December 28 review](docs/final-review.md) describes the earlier frozen release. For a recorded demonstration see the [fallback walkthrough](docs/fallback.md).
 
 TachyonPulse helps you investigate slow or unresponsive Python services on Windows. Attach to a running process, see which call paths appear most often, compare two captures, or save a stack dump when a health check stops responding. The target needs no instrumentation.
 
@@ -24,7 +24,28 @@ npm install --no-fund
 npm test
 npm run lint
 npm run build
+Set-Location ..
 ```
+
+### Serve the packaged dashboard
+
+Build the frontend first as above. Activate the project environment in the repository root. For a non-editable installation use:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m pip install .
+tachyonpulse serve --history --port 8210
+```
+
+Open [the local dashboard](http://127.0.0.1:8210/). No Node server is needed at runtime. The default port is 8100. The optional `--open` switch asks the browser to open at startup. If the dashboard is missing, rebuild and reinstall. The server uses evidence/, snapshots/ and data/ in its starting directory. Installed copies do not bundle personal profiles. Use an Administrator terminal for Live on Windows.
+
+For development, `python -m pip install -e ".[dev]"` provides the console command and test tools. Rebuild frontend assets after editing the React code. The Vite dev server proxies API and WebSocket traffic to port 8100. If starting Vite manually, set TACHYON_ORIGINS on the backend to the exact local Vite origin (for example http://localhost:5173). The guided demo sets this automatically.
+
+### Find workers and review history
+
+The [optional workloads](docs/realistic-targets.md) use `python -m pip install -r requirements-realistic.txt`. Run `python -m scripts.check_targets` to check five local HTTP services without attaching. During the two-worker test, `python -m tachyonpulse find --port 8204` listed the supervisor and children. Confirm the worker PID through /work or /health before profiling.
+
+Recording is opt-in. With `--history`, connect a Live viewer, then select History and refresh to view saved sessions. Choose UTC start and end times, or enable Compare two ranges. Each range includes its start and excludes its end. Run `tachyonpulse history list` to inspect sessions. **Deletion:** `tachyonpulse history prune --days 7` permanently removes older windows. The default [local store](docs/history-design.md) expires old records on writes and evicts the oldest windows at its size limit. Keep data/ private.
 
 ### One-command demo
 
@@ -44,7 +65,7 @@ Use separate PowerShell windows from the root. Activate the environment in each 
 
 1. Start the target with `python simulator/target_app.py`.
 2. Start the backend with `python -m tachyonpulse serve` on port 8100.
-3. In the dashboard folder run `npm run dev -- --host localhost --port 5173 --strictPort`.
+3. Open [the built dashboard](http://127.0.0.1:8100/) and choose Live.
 4. Generate traffic with `python simulator/load.py --duration 300 --concurrency 10`. This mixed workload includes a deliberate memory leak. Stop the simulator after testing.
 
 Press Ctrl+C in each manual window to stop its service.
@@ -80,12 +101,18 @@ watchdog.py → health checks → thread and async dumps → snapshots/ → API
 
 The CLI lives in `tachyonpulse/cli.py`. See `scripts/` for demo and capture helpers, `benchmarks/` for measurements, `tests/` for Python checks and `dashboard/src/lib/` for search tests. [Final review](docs/final-review.md) connects the design to the saved results.
 
+## Automated checks
+
+[GitHub Actions](.github/workflows/ci.yml) requests Python 3.15 on Windows with prerelease fallback and a separate Node 22 dashboard job. Push and pull request checks run tests, lint and the production build. Privileged and real-process tests are excluded from hosted Python checks. No hosted success is claimed here.
+
 ## Limits and safe use
 
 The [December 28 audit](evidence/final/audit.md) measured 808.80 baseline and 836.73 profiled requests/s at 1 kHz. Apparent loss was −3.45%, with 5.27% variation between unprofiled controls. Neither a speedup nor overhead below 2% is established. Ten workers alternated /ok and /health on the same Windows laptop as the server. After a 10 s warm-up, six baseline/profiled pairs and four control pairs reversed order on alternating rounds, with 30 s per arm. Client CPU reached 99.2% of one logical processor. This limited workload cannot predict production overhead. The separate [historical Live experiment](docs/week3-live-notes.md) measured 2.76% loss.
 
 - Windows only in testing, on one machine. External sampling can miss short calls. Percentages describe observations, not exact durations. **Overhead below 2% remains unverified.**
 - Blocker detection is heuristic. The simulator sleep label uses local source. A hidden call can appear only as its caller. Health checks can miss stuck workers.
+- A supervisor capture can miss request workers. All-thread counts include idle workers. Generator and JSON candidates can be harmless. The optional Waitress test saved its thread dump but CPython could not read an asyncio section. See [the exact failure](docs/realistic-targets.md). The executor experiment raised no loop candidate in that run.
+- History can drop windows under backpressure or disk failure. Live continues. Only the source checkout contains the simulator file used for source-assisted sleep labels.
 - Keep the service on loopback. WebSockets check the browser Origin against the local dashboard allowlist. This provides no user authentication. Only profile processes you are authorized to inspect.
 - Reports, URLs, screenshots and dumps can expose names, source lines and paths. Review before sharing. Raw snapshots stay local.
 
