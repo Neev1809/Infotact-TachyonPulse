@@ -25,6 +25,8 @@ def build_parser() -> argparse.ArgumentParser:
     """Build the public TachyonPulse command-line parser."""
     parser = argparse.ArgumentParser(prog="tachyonpulse", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    find = commands.add_parser("find", help="List a listening PID and its descendants")
+    find.add_argument("--port", type=int, required=True)
     report = commands.add_parser("report", help="Export a standalone HTML report from folded text")
     report.add_argument("--input", type=Path, required=True)
     report.add_argument("--compare", type=Path)
@@ -95,6 +97,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        if args.command == "find":
+            from tachyonpulse.find import listeners
+            rows = list(listeners(args.port))
+            print("\n".join(rows) or "No visible TCP listener.")
+            return 0 if rows else 1
         if args.command == "history":
             from tachyonpulse.history import History
             store = History()
