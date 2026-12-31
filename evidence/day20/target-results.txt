@@ -1,0 +1,154 @@
+Administrator-run scripts.day20, 31 December 2026. Original trial logs (pre-fix).
+aio responding PID 18108
+['-m', 'profiling.sampling', 'attach', '--duration', '10', '--output', 'snapshots\\day20-20261231-194454\\aio\\profile.txt', '--collapsed', '--all-threads', '18108'] exit 0
+Captured 10,000 samples in 10.00 seconds
+Sample rate: 999.87 samples/sec
+Error rate: 16.31
+Warning: missed 1 samples from the expected total of 10001 (0.01%)
+Collapsed stack output written to snapshots\day20-20261231-194454\aio\profile.txt
+
+['-m', 'tachyonpulse', 'blockers', '--input', 'snapshots\\day20-20261231-194454\\aio\\profile.txt'] exit 0
+ Samples    Share  Likely blocker               Basis            Attribution
+No matching blocker candidates.
+
+['-m', 'tachyonpulse', 'report', '--input', 'snapshots\\day20-20261231-194454\\aio\\profile.txt', '--out', 'snapshots\\day20-20261231-194454\\aio\\report.html'] exit 0
+Saved snapshots\day20-20261231-194454\aio\report.html (11,442 bytes). Review private data before sharing.
+
+Live PID 18108, samples 1692
+Health failures 0, automatic snapshots 0
+No automatic snapshot. Testing the recorder directly, not a health outage.
+catalog responding PID 39204
+['-m', 'profiling.sampling', 'attach', '--duration', '10', '--output', 'snapshots\\day20-20261231-194454\\catalog\\profile.txt', '--collapsed', '--all-threads', '39204'] exit 0
+Captured 9,962 samples in 10.04 seconds
+Sample rate: 991.80 samples/sec
+Error rate: 2.63
+Warning: missed 82 samples from the expected total of 10044 (0.82%)
+Collapsed stack output written to snapshots\day20-20261231-194454\catalog\profile.txt
+
+['-m', 'tachyonpulse', 'blockers', '--input', 'snapshots\\day20-20261231-194454\\catalog\\profile.txt'] exit 0
+ Samples    Share  Likely blocker               Basis            Attribution
+No matching blocker candidates.
+
+['-m', 'tachyonpulse', 'report', '--input', 'snapshots\\day20-20261231-194454\\catalog\\profile.txt', '--out', 'snapshots\\day20-20261231-194454\\catalog\\report.html'] exit 0
+Saved snapshots\day20-20261231-194454\catalog\report.html (28,874 bytes). Review private data before sharing.
+
+Live PID 39204, samples 1956
+Health failures 0, automatic snapshots 0
+No automatic snapshot. Testing the recorder directly, not a health outage.
+pool responding PID 15796
+['-m', 'profiling.sampling', 'attach', '--duration', '10', '--output', 'snapshots\\day20-20261231-194454\\pool\\profile.txt', '--collapsed', '--all-threads', '15796'] exit 0
+Captured 9,879 samples in 10.00 seconds
+Sample rate: 987.84 samples/sec
+Error rate: 5.58
+Warning: missed 121 samples from the expected total of 10000 (1.21%)
+Collapsed stack output written to snapshots\day20-20261231-194454\pool\profile.txt
+
+['-m', 'tachyonpulse', 'blockers', '--input', 'snapshots\\day20-20261231-194454\\pool\\profile.txt'] exit 0
+ Samples    Share  Likely blocker               Basis            Attribution
+No matching blocker candidates.
+
+['-m', 'tachyonpulse', 'report', '--input', 'snapshots\\day20-20261231-194454\\pool\\profile.txt', '--out', 'snapshots\\day20-20261231-194454\\pool\\report.html'] exit 0
+Saved snapshots\day20-20261231-194454\pool\report.html (38,154 bytes). Review private data before sharing.
+
+Live PID 15796, samples 1820
+Health failures 0, automatic snapshots 0
+No automatic snapshot. Testing the recorder directly, not a health outage.
+workers responding PID 4080
+['-m', 'tachyonpulse', 'find', '--port', '8204'] exit 0
+Listener PID 28660
+  Child PID 26004
+  Child PID 4080
+
+['-m', 'profiling.sampling', 'attach', '--duration', '5', '--output', 'snapshots\\day20-20261231-194454\\workers\\parent.txt', '--collapsed', '28660'] exit 0
+Captured 5,000 samples in 5.00 seconds
+Sample rate: 999.78 samples/sec
+Error rate: 0.00
+Warning: missed 1 samples from the expected total of 5001 (0.02%)
+Collapsed stack output written to snapshots\day20-20261231-194454\workers\parent.txt
+
+['-m', 'profiling.sampling', 'attach', '--duration', '10', '--output', 'snapshots\\day20-20261231-194454\\workers\\profile.txt', '--collapsed', '--all-threads', '4080'] exit 0
+Captured 10,000 samples in 10.00 seconds
+Sample rate: 999.97 samples/sec
+Error rate: 15.56
+Collapsed stack output written to snapshots\day20-20261231-194454\workers\profile.txt
+
+['-m', 'tachyonpulse', 'blockers', '--input', 'snapshots\\day20-20261231-194454\\workers\\profile.txt'] exit 0
+ Samples    Share  Likely blocker               Basis            Attribution
+No matching blocker candidates.
+
+['-m', 'tachyonpulse', 'report', '--input', 'snapshots\\day20-20261231-194454\\workers\\profile.txt', '--out', 'snapshots\\day20-20261231-194454\\workers\\report.html'] exit 0
+Saved snapshots\day20-20261231-194454\workers\report.html (29,314 bytes). Review private data before sharing.
+
+Live PID 4080, samples 1678
+Health failures 0, automatic snapshots 0
+No automatic snapshot. Testing the recorder directly, not a health outage.
+wsgi responding PID 27292
+['-m', 'profiling.sampling', 'attach', '--duration', '10', '--output', 'snapshots\\day20-20261231-194454\\wsgi\\profile.txt', '--collapsed', '--all-threads', '27292'] exit 0
+Captured 10,000 samples in 10.00 seconds
+Sample rate: 1,000.00 samples/sec
+Error rate: 1.94
+Collapsed stack output written to snapshots\day20-20261231-194454\wsgi\profile.txt
+
+['-m', 'tachyonpulse', 'blockers', '--input', 'snapshots\\day20-20261231-194454\\wsgi\\profile.txt'] exit 0
+ Samples    Share  Likely blocker               Basis            Attribution
+No matching blocker candidates.
+
+['-m', 'tachyonpulse', 'report', '--input', 'snapshots\\day20-20261231-194454\\wsgi\\profile.txt', '--out', 'snapshots\\day20-20261231-194454\\wsgi\\report.html'] exit 0
+Saved snapshots\day20-20261231-194454\wsgi\report.html (45,944 bytes). Review private data before sharing.
+
+Live PID 27292, samples 1996
+Health failures 0, automatic snapshots 0
+No automatic snapshot. Testing the recorder directly, not a health outage.
+
+Recorder outcomes (selected metadata only, original statuses)
+{"pid":18108,"status":"saved","exit_codes":[0,0],"failure_type":"manual diagnostic"}
+{"pid":39204,"status":"saved","exit_codes":[0,0],"failure_type":"manual diagnostic"}
+{"pid":15796,"status":"saved","exit_codes":[0,0],"failure_type":"manual diagnostic"}
+{"pid":4080,"status":"saved","exit_codes":[0,0],"failure_type":"manual diagnostic"}
+{"pid":27292,"status":"failed","exit_codes":[0,1],"failure_type":"manual diagnostic"}
+
+Waitress async dump final exception:
+RuntimeError: AsyncioDebug section not available
+
+Original offline charts in Chrome: frame button count and selected inclusive labels.
+catalog 181 [
+  'app.py:inventory:44 · 8643 samples · 44.55%',
+  'encoder.py:JSONEncoder.iterencode:263 · 8588 samples · 44.27%',
+  'windows_events.py:IocpProactor._poll:781 · 257 samples · 1.32%',
+  'app.py:inventory:45 · 157 samples · 0.81%'
+]
+aio 38 [
+  'app.py:score:12 · 8243 samples · 98.49%',
+  'windows_events.py:IocpProactor._poll:781 · 101 samples · 1.21%'
+]
+wsgi 355 [
+  'app.py:delivery:18 · 8455 samples · 17.24%',
+  'app.py:delivery:18 · 8045 samples · 16.41%',
+  'app.py:delivery:18 · 7669 samples · 15.64%',
+  'app.py:delivery:18 · 7437 samples · 15.17%'
+]
+workers 186 [ 'app.py:quote:16 · 7172 samples · 42.47%' ]
+pool 264 [
+  'windows_events.py:IocpProactor._poll:781 · 8765 samples · 18.79%',
+  'app.py:lookup:13 · 6823 samples · 14.63%',
+  'app.py:lookup:13 · 6462 samples · 13.86%',
+  'app.py:lookup:13 · 6302 samples · 13.51%'
+]
+
+Detector replay on unchanged all-thread captures after adding JSON encoding and generator candidates.
+catalog
+ Samples    Share  Likely blocker               Basis            Attribution
+    8588   44.27%  JSONEncoder.iterencode       JSON encode      loop heuristic
+aio
+ Samples    Share  Likely blocker               Basis            Attribution
+    5830   69.66%  score                        generator work (heuristic) loop heuristic
+wsgi
+ Samples    Share  Likely blocker               Basis            Attribution
+No matching blocker candidates.
+workers
+ Samples    Share  Likely blocker               Basis            Attribution
+    4926   29.17%  quote                        generator work (heuristic) loop heuristic
+       2    0.01%  JSONEncoder.encode           JSON encode      loop heuristic
+pool
+ Samples    Share  Likely blocker               Basis            Attribution
+No matching blocker candidates.
