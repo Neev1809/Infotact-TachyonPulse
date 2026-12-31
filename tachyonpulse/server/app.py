@@ -4,6 +4,8 @@ import asyncio
 import json
 import os
 import re
+import sqlite3
+from datetime import datetime
 from dataclasses import asdict
 from pathlib import Path
 
@@ -261,6 +263,57 @@ async def live(socket: WebSocket):
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
             await sessions.leave(pid, queue)
+
+
+def history_query(request, keys):
+    private_folder(request)
+    query = request.query_params
+    if set(query) != keys or len(query.multi_items()) != len(keys):
+        raise HTTPException(422, "Supply each range parameter exactly once.")
+    store = app.state.sessions.history
+    if store is None:
+        raise HTTPException(409, "Restart with serve --history to enable local recording.")
+    return store
+
+
+def history_rows(store, params, prefix=""):
+    session, start, end = (params[prefix+k] for k in ("session", "from", "to"))
+    if not re.fullmatch("[a-f0-9]{32}", session):
+        raise HTTPException(422, "Invalid session ID.")
+    try:
+        if max(len(start), len(end)) > 40 or "T" not in start or "T" not in end:
+            raise ValueError
+        return store.profile(session, datetime.fromisoformat(start), datetime.fromisoformat(end))
+    except (ValueError, TypeError, OverflowError):
+        raise HTTPException(422, "Use timezone-aware ISO times, at most 24 hours and a smaller profile.")
+    except LookupError:
+        raise HTTPException(404, "No saved windows in this range.")
+
+
+@app.exception_handler(sqlite3.Error)
+async def unavailable(request, error):
+    from fastapi.responses import JSONResponse
+    return JSONResponse({"detail": "History database unavailable."}, status_code=503)
+
+
+@app.get("/api/history/sessions")
+def history_sessions(request: Request):
+    return history_query(request, set()).sessions()
+
+
+@app.get("/api/history/profile")
+def history_profile(request: Request):
+    store = history_query(request, {"session", "from", "to"})
+    rows = history_rows(store, request.query_params)
+    return {"tree": folded_to_tree(rows), "blockers": find_blockers(rows)}
+
+
+@app.get("/api/history/compare")
+def history_compare(request: Request):
+    keys = {p+k for p in ("", "other_") for k in ("session", "from", "to")}
+    store = history_query(request, keys)
+    return asdict(diff_profiles(history_rows(store, request.query_params),
+                                history_rows(store, request.query_params, "other_")))
 
 
 @app.get("/{path:path}", include_in_schema=False)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import sqlite3
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -45,6 +46,11 @@ def build_parser() -> argparse.ArgumentParser:
     serve = commands.add_parser("serve", help="Serve profiles on http://127.0.0.1:8100")
     serve.add_argument("--port", type=int, default=8100)
     serve.add_argument("--open", action="store_true")
+    serve.add_argument("--history", action="store_true")
+    history = commands.add_parser("history", help="Inspect or prune local history")
+    actions = history.add_subparsers(dest="action", required=True)
+    actions.add_parser("list")
+    actions.add_parser("prune").add_argument("--days", type=positive_duration, default=7)
     serve.add_argument("--interval", type=int, choices=range(1, 11), default=2)
     serve.add_argument("--alert-threshold", type=float, default=20)
     serve.add_argument("--alert-consecutive", type=positive_duration, default=2)
@@ -89,6 +95,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        if args.command == "history":
+            from tachyonpulse.history import History
+            store = History()
+            if args.action == "prune":
+                print("Windows removed:", store.prune(args.days))
+            else:
+                for session in store.sessions():
+                    print(session["id"], session["pid"], session["started_at"], session["ended_at"],
+                          session["command"])
+            return 0
         if args.command == "report":
             from tachyonpulse.report import build_report
             if any(path and path.resolve() == args.out.resolve()
@@ -156,6 +172,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             if not 1 <= args.port <= 65535:
                 parser.error("Invalid port")
             app.state.origins[:] = origins(args.port)
+            from tachyonpulse.history import History
+            app.state.sessions.history = History() if args.history else None
             if not (DIST / "index.html").is_file():
                 print("Dashboard unavailable. Run npm run build in dashboard and reinstall.", flush=True)
             if not args.interval <= args.rolling_seconds <= 120:
@@ -202,6 +220,6 @@ def main(argv: Sequence[str] | None = None) -> int:
                 extra_args.append("--all-threads")
             return run_attach(args.pid, args.duration, args.out, extra_args)
         return run_dump(args.pid, args.out, all_threads=args.all_threads)
-    except (AttachError, OSError, ValueError) as exc:
+    except (AttachError, OSError, ValueError, sqlite3.Error) as exc:
         print(exc)
         return 1
