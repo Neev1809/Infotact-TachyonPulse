@@ -6,6 +6,7 @@ import { parameter, saveSettings, useSearch } from './lib/settings'
 import Compare from './components/Compare'
 import Live from './components/Live'
 import Snapshots from './components/Snapshots'
+import History from './components/History'
 
 async function request(path, signal) {
   const response = await fetch('/api/' + path, { signal })
@@ -18,7 +19,7 @@ function failure(error) {
 }
 
 export default function App() {
-  const [mode, setMode] = useState(() => ['Compare','Live','Snapshots'].includes(parameter('mode')) ? parameter('mode') : 'Single profile')
+  const [mode, setMode] = useState(() => ['Compare','Live','Snapshots','History'].includes(parameter('mode')) ? parameter('mode') : 'Single profile')
   const [files, setFiles] = useState([])
   const [file, setFile] = useState('')
   const [tree, setTree] = useState(null)
@@ -70,12 +71,13 @@ export default function App() {
     </div></header>
     <main>
       <nav aria-label="Mode">
-        {['Single profile', 'Compare', 'Live', 'Snapshots'].map(name =>
+        {['Single profile', 'Compare', 'Live', 'Snapshots', 'History'].map(name =>
           <button key={name} aria-pressed={mode === name}
             onClick={() => { if (name !== mode) { setMode(name); if (files.length) choose(file) } }}>{name}</button>)}
         {['Single profile', 'Compare'].includes(mode) && <button onClick={() => { choose(''); setFiles([]); setRefresh(n => n + 1) }}>Refresh</button>}
       </nav>
-      {mode === 'Snapshots' ? <Snapshots request={request} failure={failure} /> :
+      {mode === 'History' ? <History request={request} failure={failure} /> :
+        mode === 'Snapshots' ? <Snapshots request={request} failure={failure} /> :
         mode === 'Live' ? <Live request={request} failure={failure} /> :
         mode === 'Compare' ? (error ? <section role="alert">{error}</section> :
         !files.length ? <section role="status">Loading profiles…</section> :
