@@ -52,6 +52,16 @@ def test_recovery_and_gap(tmp_path):
     assert len(exercise(tmp_path / "recover", events, min_gap=0)[1]) == 2
 
 
+def test_wsgi_thread_view_is_preserved_when_asyncio_unavailable(tmp_path):
+    error = "RuntimeError: AsyncioDebug section not available"
+    capture = AsyncMock(side_effect=[(0, "delivery stack"), (1, error)])
+    _, rows = exercise(tmp_path, [0, 0], capture=capture)
+    assert rows[0]["status"] == "partial: threads saved, asyncio unavailable"
+    assert rows[0]["exit_codes"] == [0, 1]
+    text = next(tmp_path.glob("*.txt")).read_text()
+    assert "delivery stack" in text and error in text
+
+
 def test_exit(tmp_path):
     capture = AsyncMock()
     _, rows = exercise(tmp_path, [-1], running=False, capture=capture)

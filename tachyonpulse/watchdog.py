@@ -109,6 +109,8 @@ class Watchdog:
                 if len(codes) == 2:
                     meta["dump_exit_code"] = codes[0] or codes[1]
                     meta["status"] = "failed" if any(codes) else "saved"
+                    if codes[0] == 0 and codes[1] and "AsyncioDebug section not available" in sections[1]:
+                        meta["status"] = "partial: threads saved, asyncio unavailable"
                     if any(not part.partition("\n")[2].strip() for part in sections):
                         meta["status"] = "empty dump output"
             except TimeoutError:

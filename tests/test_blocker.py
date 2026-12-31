@@ -54,3 +54,19 @@ def test_blind_hotspot_never_consults_source(monkeypatch):
     assert hot["basis"] == "hot leaf only"
     assert explicit["leaf_function"] == "time.sleep"
     assert explicit["stack"][-2] == "service.py:request:12"
+
+
+def test_realistic_samples():
+    from pathlib import Path
+
+    def detect(name):
+        path = Path(__file__).parent / "data" / "day20" / (name + ".folded")
+        return find_blockers(path.read_text(encoding="utf-8").splitlines())
+
+    assert detect("catalog")[0]["leaf_function"] == "JSONEncoder.iterencode"
+    assert detect("aio")[0]["leaf_function"] == "score"
+    assert detect("workers")[0]["leaf_function"] == "quote"
+    assert not detect("pool")
+    assert not detect("wsgi")
+    assert not find_blockers([f"{LOOP};other.py:caller:12;app.py:score.<locals>.<genexpr>:12 200"])
+    assert not find_blockers(["thread.py:worker:1;encoder.py:JSONEncoder.encode:202 500"])

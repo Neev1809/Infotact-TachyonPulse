@@ -31,6 +31,14 @@ def _classify(stack, profile_only):
         return leaf.split(":")[1], "CPU work"
     if leaf.startswith("decoder.py:JSONDecoder."):
         return leaf.split(":")[1], "JSON decode"
+    if leaf.startswith(("encoder.py:JSONEncoder.encode:", "encoder.py:JSONEncoder.iterencode:")):
+        return leaf.split(":")[1], "JSON encode"
+    if ".<locals>.<genexpr>:" in leaf and len(stack) > 1:
+        # Only label a generator sampled directly inside its owning function.
+        # A generator running on a worker has already failed the loop check.
+        owner = leaf.rsplit(".<locals>.<genexpr>:", 1)[0]
+        if stack[-2].rsplit(":", 1)[0] == owner:
+            return owner.rsplit(":", 1)[-1], "generator work (heuristic)"
     return None
 
 
