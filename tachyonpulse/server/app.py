@@ -5,8 +5,8 @@ import json
 import os
 import re
 import sqlite3
-from datetime import datetime
 from dataclasses import asdict
+from datetime import datetime
 from pathlib import Path
 
 import psutil
@@ -21,9 +21,9 @@ from fastapi import (
 )
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
-from starlette.staticfiles import StaticFiles
-from starlette.exceptions import HTTPException as StaticError
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.exceptions import HTTPException as StaticError
+from starlette.staticfiles import StaticFiles
 
 from tachyonpulse.blocker.detector import find_blockers
 from tachyonpulse.diff.engine import diff_profiles

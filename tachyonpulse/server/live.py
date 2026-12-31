@@ -10,9 +10,9 @@ import psutil
 
 from tachyonpulse.blocker.detector import find_blockers
 from tachyonpulse.flamegraph import folded_to_tree, parse_folded
+from tachyonpulse.history import Writer
 from tachyonpulse.sampler.attach import build_attach_command, is_admin
 from tachyonpulse.server.alerts import Alerts
-from tachyonpulse.history import Writer
 
 
 def live_rows(path):

@@ -1,6 +1,6 @@
+import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
-import pytest
 
 from tachyonpulse.server import app as server
 
