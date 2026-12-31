@@ -32,3 +32,22 @@ def test_configured_origin(monkeypatch):
                 "/ws/live?pid=0", headers={"origin": origin}
             ):
                 pytest.fail("Origin accepted")
+
+
+def test_open_configured_port(monkeypatch):
+    from unittest.mock import patch
+
+    from starlette.datastructures import State
+
+    from tachyonpulse.cli import main
+    from tachyonpulse.server.live import Sessions
+
+    monkeypatch.setattr(server.app, "state", State({"origins": [], "sessions": Sessions()}))
+    with patch("threading.Timer") as timer, patch("uvicorn.run") as run:
+        assert main(["serve", "--port", "8210", "--open", "--history"]) == 0
+        assert run.call_args.kwargs["host"] == "127.0.0.1"
+        assert run.call_args.kwargs["port"] == 8210
+        assert timer.call_args.kwargs["args"] == ("http://127.0.0.1:8210/",)
+        timer.return_value.start.assert_called_once()
+        assert server.app.state.sessions.history is not None
+        assert "http://127.0.0.1:8210" in server.app.state.origins
