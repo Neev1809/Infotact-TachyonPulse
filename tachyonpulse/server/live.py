@@ -17,7 +17,11 @@ from tachyonpulse.server.alerts import Alerts
 
 def live_rows(path):
     """Keep valid rows from transient windows. Saved imports remain strict."""
+    if path.stat().st_size > 4_000_000:
+        raise ValueError("Live profile exceeds size limit.")
     lines = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+    if len(lines) > 10000 or any(line.count(";") > 200 for line in lines):
+        raise ValueError("Live profile exceeds analysis limits.")
     rows = [line for line in lines if "\ufffd" not in line and parse_folded(line)]
     if not rows:
         raise ValueError(f"Profiler returned no valid folded stacks ({len(lines)} rows).")
@@ -45,7 +49,7 @@ class Profiler:
                 *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT))
             try:
                 child = await asyncio.shield(launch)
-                output, _ = await asyncio.wait_for(child.communicate(), seconds + 15)
+                await asyncio.wait_for(child.communicate(), seconds + 15)
             finally:
                 child = await launch
                 if child.returncode is None:
@@ -57,8 +61,7 @@ class Profiler:
             if not self.target.is_running():
                 raise ProcessLookupError
             if child.returncode or not path.is_file() or not path.stat().st_size:
-                raise RuntimeError(output.decode(errors="replace").strip()[-1200:]
-                                   or "Profiler returned no samples.")
+                raise RuntimeError("Profiler returned no samples. Check access and Python versions.")
             rows, self.rejected = live_rows(path)
             return rows
 
@@ -122,7 +125,10 @@ class LiveSession:
         except (psutil.NoSuchProcess, ProcessLookupError):
             self.publish({"type": "ended", "message": f"PID {self.pid} exited or was not found."})
         except Exception as exc:  # noqa: BLE001 - notify all subscribers when the sampler task fails
-            self.publish({"type": "error", "message": str(exc) or type(exc).__name__})
+            detail = str(exc) or type(exc).__name__
+            if isinstance(exc, OSError) or "/" in detail or "\\" in detail:
+                detail = "Sampler failed. Check local files and permissions."
+            self.publish({"type": "error", "message": detail})
         finally:
             if writing:
                 await self.writer.queue.put(None)

@@ -20,9 +20,10 @@ from fastapi import (
     WebSocketDisconnect,
 )
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as StaticError
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.staticfiles import StaticFiles
 
 from tachyonpulse.blocker.detector import find_blockers
@@ -39,6 +40,8 @@ if not DIST.is_dir():
 SNAPSHOTS = EVIDENCE.parent / "snapshots"
 app = FastAPI(title="TachyonPulse profiles")
 app.state.sessions = Sessions()
+
+
 def origins(port):
     local = [f"http://{host}:{port}" for host in ("127.0.0.1", "localhost")]
     return local + [s.strip() for s in os.getenv("TACHYON_ORIGINS", "").split(",") if s.strip()]
@@ -53,17 +56,47 @@ app.add_middleware(
 )
 
 
+class BodyLimit:
+    """Check streamed chunks before JSON decoding, even without Content-Length."""
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] != "POST":
+            return await self.app(scope, receive, send)
+        total = 0
+
+        async def bounded():
+            nonlocal total
+            message = await receive()
+            total += len(message.get("body", b""))
+            if total > 4_500_000:
+                raise HTTPException(413, "Request body too large.")
+            return message
+
+        return await self.app(scope, bounded, send)
+
+
+app.add_middleware(BodyLimit)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
+
+
 def profile(file: str):
-    if (not file or file == "." or ".." in file or any(c in file for c in "/\\:\0")
+    if (not file or len(file) > 255 or file == "." or ".." in file or any(c in file for c in "/\\:\0")
             or (os.name == "nt" and os.path.isreserved(file))):
         raise HTTPException(400, "Use a plain evidence filename.")
     path = EVIDENCE / file
-    if path.is_symlink() or path.resolve().parent != EVIDENCE.resolve():
+    if EVIDENCE.is_symlink() or EVIDENCE.is_junction() or path.is_symlink() or path.resolve().parent != EVIDENCE.resolve():
         raise HTTPException(400, "Profile must be inside evidence.")
     if not path.is_file():
         raise HTTPException(404, "Profile not found.")
     try:
-        return read_folded(path)
+        if path.stat().st_size > 4_000_000:
+            raise HTTPException(413, "Profile too large.")
+        rows = read_folded(path)
+        if len(rows) > 10000 or any(row.count(";") > 200 or len(row.rsplit(None, 1)[1]) > 11 for row in rows):
+            raise HTTPException(413, "Profile exceeds analysis limits.")
+        return rows
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     except OSError as exc:
@@ -151,6 +184,8 @@ def snapshot_data(name, suffix):
     if path.is_symlink() or path.resolve().parent != SNAPSHOTS.resolve():
         raise HTTPException(400, "Invalid snapshot path.")
     try:
+        if path.stat().st_size > 4_000_000:
+            raise HTTPException(413, "Snapshot too large.")
         data = path.read_text(encoding="utf-8")
         if suffix == ".txt":
             return data
@@ -292,7 +327,6 @@ def history_rows(store, params, prefix=""):
 
 @app.exception_handler(sqlite3.Error)
 async def unavailable(request, error):
-    from fastapi.responses import JSONResponse
     return JSONResponse({"detail": "History database unavailable."}, status_code=503)
 
 
