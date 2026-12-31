@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tachyonpulse"
+version = "0.1.0.dev0"
+requires-python = ">=3.15"
+dependencies = [
+    "fastapi>=0.168", "httpx>=0.29", "psutil>=7.2", "uvicorn>=0.56",
+    "websockets>=17", "anyio>=4", "pydantic>=2", "starlette>=1.10"
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9", "ruff>=0.17"]
+
+[project.scripts]
+tachyonpulse = "tachyonpulse.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["tachyonpulse*"]
