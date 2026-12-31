@@ -35,8 +35,8 @@ def client(tmp_path, monkeypatch):
 
 
 def test_files_and_cors(client):
-    response = client.get("/api/files", headers={"Origin": "http://localhost:5173"})
-    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+    response = client.get("/api/files", headers={"Origin": "http://localhost:8100"})
+    assert response.headers["access-control-allow-origin"] == "http://localhost:8100"
     assert response.json() == ["example.folded"]
 
 

@@ -11,7 +11,7 @@ from starlette.websockets import WebSocketDisconnect
 from tachyonpulse.server import live
 from tachyonpulse.server.app import app
 
-ORIGIN = {"origin": "http://localhost:5173"}
+ORIGIN = {"origin": "http://localhost:8100"}
 
 
 def test_live_window_validation(tmp_path):
