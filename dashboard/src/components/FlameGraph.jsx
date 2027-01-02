@@ -52,7 +52,7 @@ export default function FlameGraph({ tree, search, path }) {
       chart.current?.destroy()
       const graph = flamegraph()
         .width(width).cellHeight(20).transitionDuration(0)
-        .selfValue(false).sort(false)
+        .selfValue(false).sort(false).inverted(true)
         .setSearchMatch(matchesFrame)
         .setSearchHandler(found => setMatches(found.length))
         .setColorMapper(node => {

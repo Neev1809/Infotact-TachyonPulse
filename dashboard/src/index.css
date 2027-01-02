@@ -144,6 +144,9 @@ details { margin-bottom:15px }
   .metrics>div:nth-child(2) { border:0 }
 }
 @media(max-width:580px) {
+  header nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px }
+  header nav button { font-size:12px; padding:6px 2px; gap:4px }
+  header nav svg { width:15px }
   .intro { margin:22px 0 16px }
   .metrics strong { font-size:20px }
   .metrics>div { font-size:12px; padding:0 10px }

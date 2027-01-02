@@ -11,6 +11,7 @@ import Snapshots from './components/Snapshots'
 import History from './components/History'
 
 const icons = {
+  Warning: 'M12 3 2 21h20L12 3ZM12 9v5m0 3v1',
   'Single profile': 'M3 19h18M4 15h4v-4H4zM10 15h4V5h-4zM16 15h4V8h-4z',
   Compare: 'M3 6h17l-4-4M21 18H4l4 4M4 6v5M20 18v-5',
   Live: 'M2 12h5l3-8 4 16 3-8h5',
@@ -119,7 +120,7 @@ export default function App() {
         }}/> : <>
         <div className="metrics">
           {[[ 'Recorded samples', tree.value, 'Live' ], ['Distinct stacks', summary.stacks, 'Single profile'],
-            ['Likely blockers', hits.length, 'Snapshots'], ['Async tasks', summary.tasks.length, 'Async']].map(([label, count, icon]) =>
+            ['Likely blockers', hits.length, 'Warning'], ['Async tasks', summary.tasks.length, 'Async']].map(([label, count, icon]) =>
             <div key={label}><i><Icon name={icon}/></i><div>{label}<strong>{count.toLocaleString('en-US')}</strong></div></div>)}
         </div>
         <div className="layout">
