@@ -1,8 +1,19 @@
+from pathlib import Path
 from unittest.mock import patch
 
 from tachyonpulse.blocker.detector import find_blockers
 from tachyonpulse.cli import main
 from tachyonpulse.server.live import Profiler
+
+
+def test_real_task_rows():
+    path = Path(__file__).parents[1] / "evidence" / "async-tasks.txt"
+    rows = path.read_text(encoding="utf-8").splitlines()
+    hits = find_blockers(rows, profile_only=True)
+    assert [(h["task"], h["samples"]) for h in hits] == [("demo-block", 407), ("demo-report", 407)]
+    assert all(h["basis"] == "hot leaf only" for h in hits)
+    hit, = find_blockers(rows)
+    assert hit["task"] == "demo-block" and hit["leaf_function"] == "time.sleep"
 
 
 def test_attribution_prefers_last_task():

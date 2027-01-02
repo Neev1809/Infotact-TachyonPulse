@@ -115,7 +115,10 @@ export default function App() {
       </div>
       {error ? <section role="alert">{error}</section> : !tree ?
         <section role="status">Loading profile…</section> :
-        mode === 'Async' ? <Tasks tree={tree} hits={hits} inspect={marker => {
+        mode === 'Async' ? <Tasks tree={tree} hits={hits}
+          example={files.includes('async-tasks.txt') ? () => choose('async-tasks.txt') : null}
+          inspect={marker => {
+          saveSettings({ regex: 0, filter: 0, min: 0 })
           setSearch(marker); setMode('Single profile')
         }}/> : <>
         <div className="metrics">

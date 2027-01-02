@@ -1,11 +1,12 @@
 import { useMemo } from 'react'
 import { summarize } from '../lib/profile'
 
-export default function Tasks({ tree, hits, inspect }) {
+export default function Tasks({ tree, hits, inspect, example }) {
   const { tasks } = useMemo(() => summarize(tree, hits), [tree, hits])
   if (!tasks.length) return <section className="empty">
     <h2>No task markers in this capture</h2>
     <p>Choose a profile captured with <code>--async-aware</code> to see task names and sample shares.</p>
+    {example && <button className="primary" onClick={example}>Open recorded example</button>}
   </section>
   return <section className="results tasks">
     <h2>Async tasks</h2>

@@ -1,0 +1,8 @@
+tid:30864;<task>:Task-1:0;async_example.py:example:10;<task>:demo-block:0;target_app.py:block:40 407
+tid:30864;<task>:Task-1:0;async_example.py:example:12;<task>:demo-report:0;mystery_app.py:report:45;mystery_app.py:assemble_summary:40;mystery_helpers.py:collect_items:5;mystery_helpers.py:read_entries:9;mystery_helpers.py:fetch_page:13 407
+tid:30864;<task>:Task-1:0;async_example.py:example:10 1
+tid:30864;<task>:Task-1:0;async_example.py:example:10;<task>:demo-block:0;target_app.py:block:41 1
+tid:30864;<task>:Task-1:0;async_example.py:example:11 1
+tid:30864;<task>:Task-1:0;async_example.py:example:12 1
+tid:30864;<task>:Task-1:0;async_example.py:example:12;<task>:demo-report:0;mystery_app.py:report:45;mystery_app.py:assemble_summary:40 1
+tid:30864;<task>:Task-1:0;async_example.py:example:13;<task>:demo-report:0 1
