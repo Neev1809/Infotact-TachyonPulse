@@ -40,9 +40,11 @@ def test_paired_measurements(monkeypatch):
 def test_only_light_routes(monkeypatch):
     client = Mock()
     client.get = AsyncMock(return_value=Mock())
-    clock = iter([0, 0.1, 0.2, 1, 1])
+    clock = iter([0, 0.1, 0.11, 0.15, 0.2, 0.21, 0.31, 1, 1])
     monkeypatch.setattr(overhead, "time", SimpleNamespace(perf_counter=lambda: next(clock)))
-    assert asyncio.run(overhead.measure(client, 1, 1))["rps"] == 2
+    result = asyncio.run(overhead.measure(client, 1, 1))
+    assert result["rps"] == 2
+    assert result["max_latency_ms"] == pytest.approx(100)
     assert [call.args[0] for call in client.get.await_args_list] == ["/ok", "/health"]
 
 

@@ -26,17 +26,21 @@ async def measure(client, seconds, concurrency):
 
     async def worker(index):
         completed = 0
+        longest = 0.0
         while time.perf_counter() < deadline:
             route = ("/ok", "/health")[(index + completed) % 2]
+            sent = time.perf_counter()
             response = await client.get(route)
+            longest = max(longest, (time.perf_counter() - sent) * 1000)
             response.raise_for_status()
             completed += 1
-        return completed
+        return completed, longest
 
-    counts = await asyncio.gather(*(worker(i) for i in range(concurrency)))
+    results = await asyncio.gather(*(worker(i) for i in range(concurrency)))
+    counts, maxima = zip(*results)
     elapsed = time.perf_counter() - start
     return {"rps": sum(counts) / elapsed, "requests": sum(counts), "elapsed": elapsed,
-                "client_cpu_pct": process.cpu_percent()}
+                "max_latency_ms": max(maxima), "client_cpu_pct": process.cpu_percent()}
 
 
 async def profiled(client, args):
