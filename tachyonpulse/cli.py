@@ -8,6 +8,7 @@ import tomllib
 from collections.abc import Sequence
 from pathlib import Path
 
+from tachyonpulse import __version__
 from tachyonpulse.blocker.detector import find_blockers
 from tachyonpulse.diff.engine import diff_profiles
 from tachyonpulse.flamegraph import read_folded
@@ -25,6 +26,7 @@ def positive_duration(value: str) -> int:
 def build_parser() -> argparse.ArgumentParser:
     """Build the public TachyonPulse command-line parser."""
     parser = argparse.ArgumentParser(prog="tachyonpulse", description=__doc__)
+    parser.add_argument("--version", action="version", version=f"TachyonPulse {__version__} (Python core)")
     parser.add_argument("--config", type=Path, help="TOML file with async_aware = true or false")
     commands = parser.add_subparsers(dest="command", required=True)
     find = commands.add_parser("find", help="List a listening PID and its descendants")
@@ -208,6 +210,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print("Warning: live capture requires Administrator rights. Saved profiles still work.", flush=True)
             app.state.sessions.interval = args.interval
             from functools import partial
+
             from tachyonpulse.server.live import Profiler
             app.state.sessions.factory = partial(Profiler, async_aware=args.async_aware)
             if not 0 <= args.alert_threshold <= 100:

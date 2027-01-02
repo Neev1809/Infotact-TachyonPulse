@@ -25,8 +25,8 @@ def measure(kind, size):
         assert result.before_total == size
         total = result.after_total
     assert total == size
-    return dict(operation=kind, samples=size, seconds=time.perf_counter()-start,
-                peak_bytes=psutil.Process().memory_info().peak_wset)
+    return {"operation": kind, "samples": size, "seconds": time.perf_counter()-start,
+            "peak_bytes": psutil.Process().memory_info().peak_wset}
 
 
 if __name__ == "__main__":
