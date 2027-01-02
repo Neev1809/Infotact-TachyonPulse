@@ -71,6 +71,7 @@ def build_parser() -> argparse.ArgumentParser:
                           help="Skip source inference and show unresolved callback hotspots (>=1%%)")
     blockers.add_argument("--show-stack", action="store_true", help="Print complete caller paths")
     blockers.add_argument("--threshold-pct", type=float, default=0, help="Minimum share of valid samples")
+    blockers.add_argument("--blocker-threshold", help="Estimated consecutive run, e.g. 20ms (Gecko only)")
 
     attach = commands.add_parser("attach", help="Profile a running Python process")
     attach.add_argument("--pid", type=int, required=True, help="Target process ID")
@@ -221,6 +222,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             uvicorn.run(app, host="127.0.0.1", port=args.port, ws_max_size=1024)
             return 0
         if args.command == "blockers":
+            if args.blocker_threshold is not None:
+                from tachyonpulse.blocker.ordered import report_runs
+                if args.threshold_pct or args.show_stack:
+                    parser.error("Folded stack options cannot be used with Gecko timing")
+                return report_runs(args.input, args.blocker_threshold, args.profile_only)
             if not 0 <= args.threshold_pct <= 100:
                 parser.error("--threshold-pct must be between 0 and 100")
             hits = find_blockers(read_folded(args.input), args.threshold_pct,
