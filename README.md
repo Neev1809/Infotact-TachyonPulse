@@ -2,7 +2,9 @@
 
 [![CI](https://github.com/Neev1809/Infotact-TachyonPulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Neev1809/Infotact-TachyonPulse/actions/workflows/ci.yml)
 
-**Day 20.** See the [current status](docs/status-audit.md), [realistic workload results](docs/realistic-targets.md) and [architecture](docs/architecture.md). The [December 28 review](docs/final-review.md) describes the earlier frozen release. For a recorded demonstration see the [fallback walkthrough](docs/fallback.md).
+**0.9.0** · [Release notes](docs/release-notes-0.9.0.md) · [Regression checks](docs/final-regression.md) · [Current status](docs/status-audit.md) · [Architecture](docs/architecture.md)
+
+For a demo without Administrator rights, open **Single profile** and choose chaotic-samples.txt. Select the widest blocker bar to highlight its path. The top-down graph starts at the root. Choose **Async → Open recorded example** and select demo-report to locate the mystery handler. The recording comes from actual local coroutines. See [timing and detection limits](docs/detector-quality.md).
 
 TachyonPulse helps you investigate slow or unresponsive Python services on Windows. Attach to a running process, see which call paths appear most often, compare two captures, or save a stack dump when a health check stops responding. The target needs no instrumentation.
 
@@ -79,6 +81,7 @@ Press Ctrl+C in each manual window to stop its service.
 - **Live** streams successive captures over a WebSocket, maintains a rolling view and flags sustained blockers. [Timing and reconnect results](docs/week3-live-notes.md) document delivery gaps.
 - **Search** with / and clear with Esc. Highlight keeps context. Filter hides unrelated stacks. Use case sensitivity, a bounded regular expression or a minimum share. The URL retains the settings. Export report includes the selected data, independent of search. [Browser checks](evidence/day15-checks.md)
 - **Snapshots** lets you search saved dumps. The [watchdog experiment](docs/week4-notes.md) explains the difference between a frozen loop and a stuck worker.
+- **Async** groups samples by the innermost recorded task. See [async settings](docs/async-aware.md). Task state is unavailable in folded rows.
 
 Rebuild a report from folded stacks without attaching. This replaces the example HTML.
 

@@ -1,4 +1,17 @@
-# Day 20 status audit
+# 0.9.0 status audit
+
+The [2 January regression record](final-regression.md) supersedes historical results below for this build. The initial 127 tests, Vite build and fresh editable installation passed. No carry-over failure blocked the core dashboard. The performance file and synthetic generator were missing and have been [recreated](performance.md).
+
+| Area | Current result | Evidence |
+| --- | --- | --- |
+| Install, dashboard, comparison and offline reports | Works | [Wheel, browser checks and tests](final-regression.md) |
+| Async and timing | Partial | [Real callback captures](detector-quality.md), no elevated web workload rerun |
+| Live, history, watchdog and worker selection | Partial | [Non-admin checks](final-regression.md), elevated checks pending |
+| Detection, earlier labels | Partial | [Five fixtures and two sites](detector-quality.md), Day 18 corpus missing |
+| Performance, portability and Rust | Unverified beyond Python on Windows | [Python baseline](performance.md), Rust tooling missing, latency and soak pending |
+| CI and security | Local checks passed | [Regression](final-regression.md). Tracked text scan for common token patterns, private keys, personal paths, unfinished-work markers, debug output and example domains found no exposed credentials. Example domains occur in negative validation tests. The dependency review below dates to Day 20. |
+
+## Day 20 record
 
 The checkout at 96c4777 contained no earlier status audit or brief-compliance file. This reconstruction uses local checks and the [earlier review](final-review.md). The starting tree was clean. The 110-test baseline and Vite build passed. A fresh editable install failed with “neither 'setup.py' nor 'pyproject.toml' found.” No other broken core path was established by the baseline.
 

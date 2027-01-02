@@ -19,6 +19,8 @@ Production uses a single web server. A profiler subprocess still runs during a c
 
 ## Data boundaries
 
+The 0.9 dashboard uses the same folded tree for the top-down graph and task table. Each terminal weight contributes once to its innermost task marker. The denominator includes unmarked samples. Live uses the same grouping when async capture is enabled. [Time estimates](async-aware.md) have a separate ordered Gecko reader and do not use folded counts or the percentage alert threshold. Aggregation and differential counting run in Python.
+
 Static requests cannot fall back from unknown API or WebSocket paths into HTML. Evidence and snapshot routes check names, directory boundaries and file size. POST bodies have a streamed 4,500,000-byte limit. Local-only access and Origin checks do not authenticate a local process. Avoid exposing the server through a public proxy. Exported HTML may contain sensitive source details.
 
 History is disabled unless requested. Its database path defaults to data/history.sqlite3, configurable via TACHYON_HISTORY_DB. GET /api/history/sessions lists the newest 500 sessions. GET /api/history/profile accepts session, from and to. GET /api/history/compare adds other_session, other_from and other_to. Use ISO timestamps with an explicit timezone. Windows are selected by start time, including the lower bound and excluding the upper. The API rejects ranges longer than one day and large aggregates. See [storage rules](history-design.md).

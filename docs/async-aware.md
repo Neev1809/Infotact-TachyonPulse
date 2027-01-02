@@ -1,5 +1,9 @@
 # Async attribution on CPython 3.15.3
 
+The [example configuration](../tachyonpulse.example.toml) is opt-in. Pass its path with the global --config option before the subcommand. The async_aware boolean enables task reconstruction for attach, dump and serve. An explicit --all-threads selects thread mode. Watch includes both views by default and accepts --no-async-aware for threads alone.
+
+Use collapsed captures for the dashboard. Ordered analysis accepts CPython Gecko output from ordinary event-loop thread stacks. The --blocker-threshold option selects milliseconds on the blockers command. It rejects folded input. A different stack, null observation, duplicate timestamp or gap over two effective intervals breaks a run. The CLI requires two or more consecutive observations. A bare synthetic task name in Gecko does not establish loop context. Use the [tested commands and results](detector-quality.md).
+
 Checked [the profiler reference](https://docs.python.org/3.15/library/profiling.sampling.html#async-aware-profiling), installed collector implementations and both attach and dump help. Attach supports `--async-aware` with `--async-mode running` by default. This reconstructs coroutine await chains when asyncio has loaded. Dump defaults to all tasks, including waiting tasks. Combining all threads and async reconstruction is unsupported. Watchdog collects those two views separately.
 
 Collapsed profiles can carry a thread identifier and synthetic task frames such as `<task>:Task-24:0`. A marker identifies a task context. Neither task state nor a dedicated event-loop thread flag is present in a folded row. A waiting task is not evidence of a blocked loop. No task is inferred from a bare thread ID. The nearest task marker takes precedence over the loop-frame heuristic. Classifying work as suspicious remains heuristic.

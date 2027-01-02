@@ -1,5 +1,7 @@
 # Profile processing on Windows
 
+The [overhead harness](../benchmarks/overhead.py) now records the longest client-observed request in each arm, including transport and scheduling. The [clock test](../tests/test_overhead.py) verifies the maximum. Elevated A/A and A/B rounds were not available for this release, so maximum latency and compliance with the 2% goal are unknown.
+
 Ran `python -m benchmarks.synthetic_profile` with the checkout's Python 3.15.3 virtual environment. Each cell is one fresh child process. Time includes row generation and excludes interpreter startup. Peak working set includes Python and imported modules. Input is streamed, one sample per row across 4,096 distinct paths. Diff uses two streams of the stated size. These results cannot predict memory at higher path diversity.
 
 | Samples per input | Python tree, seconds / peak MB | Python diff, seconds / peak MB |

@@ -1,4 +1,15 @@
-# Day 20 acceptance record
+# Release acceptance
+
+| Requirement | 0.9.0 decision and evidence |
+| --- | --- |
+| Single server, wheel, report export, comparison | Met for recorded data in [local regression](final-regression.md) |
+| Worker discovery and realistic services | Partial. [Earlier checks](realistic-targets.md) used local test apps. Fresh attachment pending. |
+| Recording, alerts and snapshots | Partial. [Local tests](final-regression.md) passed. New sustained and elevated trials outstanding. |
+| Async attribution and threshold | Partial. [Named tasks and timing](detector-quality.md) verified on callbacks only. No original labelled set. |
+| Rust and performance goals | Unmet. [Python measurements](performance.md) only. Toolchain and approval outstanding. |
+| Automation and security | [Local checks](status-audit.md) passed. Elevated behavior remains outside CI. |
+
+## Day 20 acceptance record
 
 This document was absent at carry-over. [Status audit](status-audit.md) distinguishes the starting state, current checks and remaining limits.
 
