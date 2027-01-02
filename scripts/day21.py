@@ -27,7 +27,7 @@ def trial(folder, name, port):
             try:
                 time.sleep(2)
                 for kind, flags in [("loop", ["--collapsed"]), ("tasks", ["--async-aware", "--collapsed"]),
-                                    ("ordered", ["--gecko", "--async-aware"])]:
+                                    ("ordered", ["--gecko"])]:
                     if kind == "ordered" and port != 8001:
                         continue
                     if load.poll() is not None:

@@ -67,7 +67,8 @@ def log(message):
 class Watchdog:
     def __init__(self, pid, health_url, out="snapshots", *, interval=2, timeout=2,
                  failures=2, min_gap=60, retention=20, dump_timeout=15, allow_remote=False,
-                 capture=dump, alive=None, clock=time.monotonic):
+                 capture=dump, alive=None, clock=time.monotonic, async_aware=True):
+        self.async_aware = async_aware
         validate_url(health_url, allow_remote)
         if not isinstance(pid, int) or not 0 < pid <= 0xFFFFFFFF:
             raise ValueError("Invalid PID")
@@ -97,7 +98,10 @@ class Watchdog:
             prefix = [sys.executable, "-m", "profiling.sampling", "dump"]
             try:
                 async with asyncio.timeout(self.dump_timeout):
-                    for flags in (["--all-threads"], ["--async-aware", "--async-mode", "all"]):
+                    views = [["--all-threads"]]
+                    if self.async_aware:
+                        views.append(["--async-aware", "--async-mode", "all"])
+                    for flags in views:
                         if not self.alive():
                             break
                         cmd = [*prefix, *flags, str(self.pid)]
@@ -106,10 +110,10 @@ class Watchdog:
                         meta["exit_codes"].append(code)
                         sections.append(f"=== {' '.join(flags)} ===\n{output}")
                 codes = meta["exit_codes"]
-                if len(codes) == 2:
-                    meta["dump_exit_code"] = codes[0] or codes[1]
+                if len(codes) == len(views):
+                    meta["dump_exit_code"] = next((code for code in codes if code), 0)
                     meta["status"] = "failed" if any(codes) else "saved"
-                    if codes[0] == 0 and codes[1] and "AsyncioDebug section not available" in sections[1]:
+                    if len(codes) == 2 and codes[0] == 0 and codes[1] and "AsyncioDebug section not available" in sections[1]:
                         meta["status"] = "partial: threads saved, asyncio unavailable"
                     if any(not part.partition("\n")[2].strip() for part in sections):
                         meta["status"] = "empty dump output"

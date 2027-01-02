@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sqlite3
+import tomllib
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -24,6 +25,7 @@ def positive_duration(value: str) -> int:
 def build_parser() -> argparse.ArgumentParser:
     """Build the public TachyonPulse command-line parser."""
     parser = argparse.ArgumentParser(prog="tachyonpulse", description=__doc__)
+    parser.add_argument("--config", type=Path, help="TOML file with async_aware = true or false")
     commands = parser.add_subparsers(dest="command", required=True)
     find = commands.add_parser("find", help="List a listening PID and its descendants")
     find.add_argument("--port", type=int, required=True)
@@ -75,7 +77,7 @@ def build_parser() -> argparse.ArgumentParser:
     attach.add_argument("--duration", type=positive_duration, default=10, help="Positive whole seconds (default: 10)")
     attach.add_argument("--out", help="Save a profile to a file (default: print pstats)")
     attach.add_argument("--sampling-rate", help="Profiler sampling rate, e.g. 250hz (default: 1khz)")
-    attach.add_argument("--format", choices=("pstats", "collapsed"), default="pstats",
+    attach.add_argument("--format", choices=("pstats", "collapsed", "gecko"), default="pstats",
                         help="Binary pstats with --out, or collapsed text stacks (requires --out)")
     scope = attach.add_mutually_exclusive_group()
     scope.add_argument("--all-threads", action="store_true", help="Include worker threads")
@@ -88,7 +90,11 @@ def build_parser() -> argparse.ArgumentParser:
     dump = commands.add_parser("dump", help="Print one stack snapshot of a running Python process")
     dump.add_argument("--pid", type=int, required=True, help="Target process ID")
     dump.add_argument("--out", help="Optional path for the stack snapshot")
-    dump.add_argument("--all-threads", action="store_true", help="Include worker threads")
+    scope = dump.add_mutually_exclusive_group()
+    scope.add_argument("--all-threads", action="store_true", help="Include worker threads")
+    scope.add_argument("--async-aware", action="store_true")
+    serve.add_argument("--async-aware", action="store_true", help="Reconstruct running tasks in Live")
+    watch.add_argument("--async-aware", action=argparse.BooleanOptionalAction, default=None)
     return parser
 
 
@@ -97,6 +103,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        config = vars(args).pop("config")
+        if hasattr(args, "async_aware"):
+            enabled = args.command == "watch"
+            if config:
+                enabled = tomllib.loads(config.read_text(encoding="utf-8-sig")).get("async_aware", enabled)
+                if type(enabled) is not bool:
+                    parser.error("async_aware must be a boolean")
+            if args.command == "watch":
+                if args.async_aware is None:
+                    args.async_aware = enabled
+            elif enabled and not getattr(args, "all_threads", False):
+                args.async_aware = True
         if args.command == "find":
             from tachyonpulse.find import listeners
             rows = list(listeners(args.port))
@@ -188,6 +206,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             if not is_admin():
                 print("Warning: live capture requires Administrator rights. Saved profiles still work.", flush=True)
             app.state.sessions.interval = args.interval
+            from functools import partial
+            from tachyonpulse.server.live import Profiler
+            app.state.sessions.factory = partial(Profiler, async_aware=args.async_aware)
             if not 0 <= args.alert_threshold <= 100:
                 parser.error("--alert-threshold must be between 0 and 100")
             app.state.sessions.threshold = args.alert_threshold
@@ -219,14 +240,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             extra_args = ["--async-aware"] if args.async_aware else []
             if args.sampling_rate:
                 extra_args.extend(["--sampling-rate", args.sampling_rate])
-            if args.format == "collapsed":
+            if args.format in ("collapsed", "gecko"):
                 if args.out is None:
-                    parser.error("--format collapsed requires --out")
-                extra_args.append("--collapsed")
+                    parser.error(f"--format {args.format} requires --out")
+                extra_args.append("--" + args.format)
             if args.all_threads:
                 extra_args.append("--all-threads")
             return run_attach(args.pid, args.duration, args.out, extra_args)
-        return run_dump(args.pid, args.out, all_threads=args.all_threads)
+        return run_dump(args.pid, args.out, all_threads=args.all_threads, async_aware=args.async_aware)
     except (AttachError, OSError, ValueError, sqlite3.Error) as exc:
         print(exc)
         return 1

@@ -101,10 +101,13 @@ def run_attach(
     return result.returncode
 
 
-def run_dump(pid: int, output_path: str | Path | None = None, *, all_threads: bool = False) -> int:
+def run_dump(pid: int, output_path: str | Path | None = None, *, all_threads: bool = False,
+             async_aware: bool = False) -> int:
     """Capture one stack snapshot, optionally saving the profiler's text output."""
     _check_target(pid, output_path)
     command = [sys.executable, "-m", "profiling.sampling", "dump"]
+    if async_aware:
+        command.append("--async-aware")
     if all_threads:
         command.append("--all-threads")
     command.append(str(pid))

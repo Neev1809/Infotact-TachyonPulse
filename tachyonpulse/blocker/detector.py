@@ -73,6 +73,7 @@ def find_blockers(folded_lines, threshold_pct=0.0, *, profile_only=False):
         if match:
             name, basis = match
             results.append({"leaf_function": name, "stack": list(stack), "samples": count,
+                                **({"task": task.removeprefix("<task>:").removesuffix(":0")} if task else {}),
                                 "percent_of_total": percent, "attribution": task or "loop heuristic",
                                 "basis": basis})
     return results

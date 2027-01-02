@@ -1,0 +1,3 @@
+# Pass this file explicitly with --config before the subcommand.
+# Turn off for non-asyncio targets. Watch defaults to both dump views.
+async_aware = true

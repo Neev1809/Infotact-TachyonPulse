@@ -29,7 +29,8 @@ def live_rows(path):
 
 
 class Profiler:
-    def __init__(self, pid):
+    def __init__(self, pid, *, async_aware=False):
+        self.flags = ["--collapsed"] + (["--async-aware"] if async_aware else [])
         self.pid = pid
         self.target = None
         self.rejected = 0
@@ -43,7 +44,7 @@ class Profiler:
             raise RuntimeError("Start python -m tachyonpulse serve as Administrator.")
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "window.txt"
-            cmd = build_attach_command(self.pid, seconds, path, ["--collapsed"])
+            cmd = build_attach_command(self.pid, seconds, path, self.flags)
             # Cancellation during process creation still needs a handle to reap.
             launch = asyncio.create_task(asyncio.create_subprocess_exec(
                 *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT))
