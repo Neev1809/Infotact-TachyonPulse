@@ -33,7 +33,14 @@ def trial(folder, name, port):
                     if load.poll() is not None:
                         raise RuntimeError("Traffic ended early")
                     path = folder / (name + "-" + kind + (".json" if kind == "ordered" else ".txt"))
-                    run(folder, build_attach_command(pid, 5, path, flags))
+                    if not run(folder, build_attach_command(pid, 5, path, flags)):
+                        continue
+                    analyze = [PY, "-m", "tachyonpulse", "blockers", "--input", str(path)]
+                    if kind == "ordered":
+                        for threshold in ("20ms", "100ms"):
+                            run(folder, [*analyze, "--profile-only", "--blocker-threshold", threshold])
+                    else:
+                        run(folder, analyze + (["--profile-only"] if port == 8001 else []))
             finally:
                 stop(load)
 
