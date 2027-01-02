@@ -87,7 +87,7 @@ export default function FlameGraph({ tree, search, path }) {
   return <>
     <div className="toolbar">
       <span>{path || search.trim() ? matches + ' matching frames' : 'Hover for samples · Click to zoom'}</span>
-      <button onClick={() => { chart.current?.resetZoom(); setFrame(null) }}>Reset zoom</button>
+      <button onClick={() => { zoom.current = []; chart.current?.resetZoom(); setFrame(null) }}>Reset zoom</button>
     </div>
     <div className="detail">
       <code>{focused.name}</code>

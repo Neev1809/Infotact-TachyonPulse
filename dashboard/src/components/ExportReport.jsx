@@ -36,6 +36,8 @@ export default function ExportReport({ tree, ...source }) {
       setStatus(error.message)
     }
   }
-  return <div><button disabled={status === 'Preparing…'} onClick={download}>Export report</button>
+  return <div><button className="primary" disabled={status === 'Preparing…'} onClick={download}>
+    <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+    Export report</button>
     {status && <p role="status">{status}</p>}</div>
 }

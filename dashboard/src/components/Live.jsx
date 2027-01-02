@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import SearchGraph from './SearchGraph'
+import Tasks from './Tasks'
 import ExportReport from './ExportReport'
 import { useSearch } from '../lib/settings'
 
@@ -102,9 +103,9 @@ export default function Live({ request, failure }) {
   const view = rolling ? snapshot?.rolling : snapshot?.window
   const age = snapshot && Math.max(0, Math.floor((now - Date.parse(snapshot.timestamp)) / 1000))
   return <>
-    <div className="intro"><h1>Live profile</h1>
+    <div className="intro"><div><h1>Live profile</h1>
       <p>Watch a local Python process. Live capture requires an Administrator backend.</p>
-    </div>
+    </div></div>
     {active.length > 0 && <section className="alert-banner" role="alert">
       <strong>{active.length} active {active.length === 1 ? 'alert' : 'alerts'}</strong>
       {active.map(row => <button key={row.id} onClick={() => highlight(row)}>
@@ -122,13 +123,17 @@ export default function Live({ request, failure }) {
       <button onClick={() => setRefresh(n => n + 1)}>Refresh processes</button>
       <input aria-label="Manual PID" inputMode="numeric" placeholder="Manual PID" value={pid}
         disabled={!!target} onChange={e => setPid(e.target.value.trim())} />
-      <button className="connect" disabled={!!target} onClick={connect}>Connect</button>
-      <button disabled={!target} onClick={() => {
+      {!target ? <button className="connect" onClick={connect}>Connect</button> :
+      <button onClick={() => {
         setTarget(''); setStatus('Disconnected'); setPaused(null)
-      }}>Disconnect</button>
+      }}>Disconnect</button>}
       <output data-state={status.startsWith('Error') ? 'error' : ''}>{status}</output>
       {problem && <span role="alert">{problem}</span>}
     </section>
+    {!view && <section className="empty">
+      <h2>{target ? 'Waiting for the first sample window' : 'Choose a process to start'}</h2>
+      <p>{target ? 'The graph will appear as soon as samples arrive.' : 'Select a Python process above or enter the target listening PID from your terminal, then choose Connect.'}</p>
+    </section>}
     <div className="live">
       <button aria-pressed={!rolling} onClick={() => setRolling(false)}>Last {settings.interval} s</button>
       <button aria-pressed={rolling} onClick={() => setRolling(true)}>Last {settings.rolling} s</button>
@@ -151,6 +156,7 @@ export default function Live({ request, failure }) {
       {view && <ExportReport tree={view.tree} pid={snapshot.pid} rolling={rolling}
         seconds={rolling ? view.seconds : snapshot.window_seconds} />}
     </div>
+    {view && <details><summary>Async tasks</summary><Tasks tree={view.tree} hits={view.blockers} inspect={setSearch}/></details>}
     {view && <div className="layout">
       <section aria-label="Live chart">
         <SearchGraph tree={view.tree} search={search} setSearch={setSearch} />

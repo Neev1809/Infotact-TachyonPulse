@@ -57,7 +57,8 @@ export default function History({request, failure}) {
       }}>Refresh</button>
     </div>
     {error && <section role="alert">{error}</section>}
-    {sessions?.length === 0 && <section>No saved windows yet. Connect Live with recording enabled.</section>}
+    {sessions?.length === 0 && <section className="empty"><h2>No saved windows yet</h2>
+      <p>Start the backend with <code>tachyonpulse serve --history</code>, connect a process in Live and refresh this page.</p></section>}
     {sessions?.length > 0 && <section><form onSubmit={submit} onChange={() => setData(null)}>
       <fieldset disabled={busy}>
         <label><input type="checkbox" checked={compare} onChange={e => setCompare(e.target.checked)}/> Compare two ranges</label>
